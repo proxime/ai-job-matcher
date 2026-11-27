@@ -88,11 +88,22 @@ export const OfferDraft = Offer.omit({
 });
 export type OfferDraft = z.infer<typeof OfferDraft>;
 
-export const OfferPatch = Offer.pick({
-  status: true,
-  appliedAt: true,
-  notes: true,
-})
+export const OfferPatch = Offer.pick({ status: true, notes: true })
   .partial()
-  .extend({ prep: z.array(Objective).optional() });
+  .extend({
+    appliedAt: z.iso.date().nullable().optional(),
+    prep: z.array(Objective).optional(),
+  });
 export type OfferPatch = z.infer<typeof OfferPatch>;
+
+export function applyOfferPatch(
+  offer: Offer,
+  { prep, appliedAt, ...fields }: OfferPatch,
+): Offer {
+  return {
+    ...offer,
+    ...fields,
+    appliedAt: appliedAt === undefined ? offer.appliedAt : (appliedAt ?? undefined),
+    analysis: prep ? { ...offer.analysis, prep } : offer.analysis,
+  };
+}

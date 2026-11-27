@@ -1,6 +1,6 @@
+import { applyOfferPatch } from "@jm/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  applyPatch,
   createContract,
   deleteContract,
   getContract,
@@ -55,11 +55,11 @@ export function useUpdateContract() {
 
       queryClient.setQueryData<Offer[]>(contractKeys.list, (current) =>
         current?.map((contract) =>
-          contract.id === id ? applyPatch(contract, patch) : contract,
+          contract.id === id ? applyOfferPatch(contract, patch) : contract,
         ),
       );
       queryClient.setQueryData<Offer>(contractKeys.detail(id), (current) =>
-        current ? applyPatch(current, patch) : current,
+        current ? applyOfferPatch(current, patch) : current,
       );
 
       return { previousList, previousDetail };

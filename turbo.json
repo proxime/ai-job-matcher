@@ -3,6 +3,7 @@
   "tasks": {
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", "cdk.out/**"] },
     "lint": {},
+    "test": { "dependsOn": ["^build"] },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }
   }
 }

@@ -94,7 +94,7 @@ export function ContractDetailsPage() {
               type="date"
               value={contract.appliedAt ?? ""}
               onChange={(event) =>
-                patch({ appliedAt: event.target.value || undefined })
+                patch({ appliedAt: event.target.value || null })
               }
               className={input.onSurface}
             />

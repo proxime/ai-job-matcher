@@ -44,6 +44,69 @@ test("unknown paths fall back to index.html for client-side routing", () => {
   });
 });
 
-test("the stack outputs the web address", () => {
+test("profiles are keyed by user", () => {
+  template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
+    KeySchema: [{ AttributeName: "userId", KeyType: "HASH" }],
+    BillingMode: "PAY_PER_REQUEST",
+  });
+});
+
+test("offers are keyed by user and offer id", () => {
+  template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
+    KeySchema: [
+      { AttributeName: "userId", KeyType: "HASH" },
+      { AttributeName: "id", KeyType: "RANGE" },
+    ],
+    BillingMode: "PAY_PER_REQUEST",
+  });
+});
+
+test("both data tables survive stack deletion", () => {
+  template.resourceCountIs("AWS::DynamoDB::GlobalTable", 2);
+  template.allResources("AWS::DynamoDB::GlobalTable", {
+    DeletionPolicy: "Retain",
+  });
+});
+
+test("the API function knows both tables and may read and write them", () => {
+  template.hasResourceProperties("AWS::Lambda::Function", {
+    Runtime: "nodejs24.x",
+    Environment: {
+      Variables: {
+        PROFILES_TABLE: Match.anyValue(),
+        OFFERS_TABLE: Match.anyValue(),
+      },
+    },
+  });
+  template.hasResourceProperties("AWS::IAM::Policy", {
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: Match.arrayWith(["dynamodb:Query", "dynamodb:PutItem"]),
+          Effect: "Allow",
+        }),
+      ]),
+    },
+  });
+});
+
+test("the HTTP API is throttled and allows only known origins", () => {
+  template.hasResourceProperties("AWS::ApiGatewayV2::Stage", {
+    DefaultRouteSettings: {
+      ThrottlingRateLimit: 5,
+      ThrottlingBurstLimit: 10,
+    },
+  });
+  template.hasResourceProperties("AWS::ApiGatewayV2::Api", {
+    CorsConfiguration: {
+      AllowOrigins: Match.arrayWith(["http://localhost:5173"]),
+    },
+  });
+});
+
+test("the stack outputs the web address, the API address and the table names", () => {
+  template.hasOutput("ApiUrl", {});
   template.hasOutput("WebUrl", {});
+  template.hasOutput("ProfilesTableName", {});
+  template.hasOutput("OffersTableName", {});
 });

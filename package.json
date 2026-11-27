@@ -6,7 +6,8 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "test": "turbo run test"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +22,7 @@
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2"
   }

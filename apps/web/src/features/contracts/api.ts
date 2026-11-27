@@ -1,20 +1,10 @@
+import { applyOfferPatch } from "@jm/shared";
 import { ApiError } from "../../lib/api-error.ts";
 import { fakeDelay } from "../../lib/fake-delay.ts";
 import { sampleContracts } from "./sample-contracts.ts";
 import type { ContractPatch, Offer, OfferDraft } from "./types.ts";
 
 let contracts: Offer[] = sampleContracts;
-
-export function applyPatch(
-  contract: Offer,
-  { prep, ...fields }: ContractPatch,
-): Offer {
-  return {
-    ...contract,
-    ...fields,
-    analysis: prep ? { ...contract.analysis, prep } : contract.analysis,
-  };
-}
 
 export async function listContracts(): Promise<Offer[]> {
   await fakeDelay();
@@ -52,7 +42,7 @@ export async function updateContract(
   if (!contract) {
     throw new ApiError("NOT_FOUND");
   }
-  const updated = applyPatch(contract, patch);
+  const updated = applyOfferPatch(contract, patch);
   contracts = contracts.map((candidate) =>
     candidate.id === id ? updated : candidate,
   );

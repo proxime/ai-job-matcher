@@ -83,7 +83,9 @@ export function ContractsPage() {
         contract.company.toLowerCase().includes(query) ||
         contract.title.toLowerCase().includes(query),
     )
-    .toSorted((a, b) => b.analysis.score - a.analysis.score);
+    .toSorted(
+      (first, second) => second.analysis.score - first.analysis.score,
+    );
 
   const selected = isWide
     ? (visible.find(
