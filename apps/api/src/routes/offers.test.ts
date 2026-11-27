@@ -79,6 +79,10 @@ describe("POST /offers", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "BAD_REQUEST",
+      message: expect.stringContaining("company"),
+    });
     expect(db.commandCalls(PutCommand)).toHaveLength(0);
   });
 
@@ -89,6 +93,7 @@ describe("POST /offers", () => {
     });
 
     expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "BAD_REQUEST" });
   });
 });
 

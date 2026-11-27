@@ -1,4 +1,4 @@
-import { z } from "@hono/zod-openapi";
+import { OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   ApiErrorBody,
   Offer,
@@ -26,6 +26,27 @@ export const jsonContent = <Schema extends z.ZodType>(
 });
 
 export const notFoundResponse = jsonContent(schemas.Error, "Not found");
+
+export const badRequestResponse = jsonContent(
+  schemas.Error,
+  "The request doesn't match the expected shape",
+);
+
+export const createRouter = () =>
+  new OpenAPIHono({
+    defaultHook: (result, context) => {
+      if (result.success) {
+        return;
+      }
+      const body: ApiErrorBody = {
+        code: "BAD_REQUEST",
+        message: result.error.issues
+          .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+          .join("; "),
+      };
+      return context.json(body, 400);
+    },
+  });
 
 export const notFound = {
   code: "NOT_FOUND",

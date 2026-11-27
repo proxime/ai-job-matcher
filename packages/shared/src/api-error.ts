@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const ApiErrorCode = z.enum([
+  "BAD_REQUEST",
   "NOT_FOUND",
   "INTERNAL_ERROR",
   "FETCH_BLOCKED",

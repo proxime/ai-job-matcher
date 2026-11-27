@@ -67,6 +67,7 @@
           "code": {
             "type": "string",
             "enum": [
+              "BAD_REQUEST",
               "NOT_FOUND",
               "INTERNAL_ERROR",
               "FETCH_BLOCKED",
@@ -446,6 +447,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The request doesn't match the expected shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -488,6 +499,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request doesn't match the expected shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -560,6 +581,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request doesn't match the expected shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

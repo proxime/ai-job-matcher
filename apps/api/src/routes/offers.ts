@@ -1,4 +1,4 @@
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   createOffer,
   deleteOffer,
@@ -7,6 +7,8 @@ import {
   updateOffer,
 } from "../db/offers.ts";
 import {
+  badRequestResponse,
+  createRouter,
   idParam,
   jsonContent,
   notFound,
@@ -27,7 +29,10 @@ const createOfferRoute = createRoute({
   path: "/",
   summary: "Save an analyzed offer as a contract",
   request: { body: jsonContent(schemas.OfferDraft, "The analyzed offer") },
-  responses: { 201: jsonContent(schemas.Offer, "The new contract") },
+  responses: {
+    201: jsonContent(schemas.Offer, "The new contract"),
+    400: badRequestResponse,
+  },
 });
 
 const getOfferRoute = createRoute({
@@ -51,6 +56,7 @@ const updateOfferRoute = createRoute({
   },
   responses: {
     200: jsonContent(schemas.Offer, "The updated contract"),
+    400: badRequestResponse,
     404: notFoundResponse,
   },
 });
@@ -63,7 +69,7 @@ const deleteOfferRoute = createRoute({
   responses: { 204: { description: "Deleted" } },
 });
 
-export const offers = new OpenAPIHono()
+export const offers = createRouter()
   .openapi(listOffersRoute, async (context) =>
     context.json(await listOffers(getUserId(context)), 200),
   )

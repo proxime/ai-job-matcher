@@ -10,6 +10,13 @@ export const app = new OpenAPIHono()
   .route("/offers", offers)
   .notFound((context) => context.json(notFound, 404))
   .onError((error, context) => {
+    if (error instanceof HTTPException && error.status === 400) {
+      const body: ApiErrorBody = {
+        code: "BAD_REQUEST",
+        message: error.message,
+      };
+      return context.json(body, 400);
+    }
     if (error instanceof HTTPException) {
       return error.getResponse();
     }

@@ -1,6 +1,8 @@
-import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute } from "@hono/zod-openapi";
 import { getProfile, saveProfile } from "../db/profiles.ts";
 import {
+  badRequestResponse,
+  createRouter,
   jsonContent,
   notFound,
   notFoundResponse,
@@ -23,10 +25,13 @@ const saveProfileRoute = createRoute({
   path: "/",
   summary: "Save the user's profile",
   request: { body: jsonContent(schemas.Profile, "The profile to save") },
-  responses: { 200: jsonContent(schemas.Profile, "The saved profile") },
+  responses: {
+    200: jsonContent(schemas.Profile, "The saved profile"),
+    400: badRequestResponse,
+  },
 });
 
-export const profile = new OpenAPIHono()
+export const profile = createRouter()
   .openapi(getProfileRoute, async (context) => {
     const found = await getProfile(getUserId(context));
     return found ? context.json(found, 200) : context.json(notFound, 404);

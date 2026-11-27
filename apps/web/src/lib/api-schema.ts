@@ -65,6 +65,15 @@ export interface paths {
                         "application/json": components["schemas"]["Profile"];
                     };
                 };
+                /** @description The request doesn't match the expected shape */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         post?: never;
@@ -125,6 +134,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Offer"];
+                    };
+                };
+                /** @description The request doesn't match the expected shape */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
             };
@@ -225,6 +243,15 @@ export interface paths {
                         "application/json": components["schemas"]["Offer"];
                     };
                 };
+                /** @description The request doesn't match the expected shape */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Not found */
                 404: {
                     headers: {
@@ -254,7 +281,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT";
+            code: "BAD_REQUEST" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT";
             message: string;
         };
         Offer: {

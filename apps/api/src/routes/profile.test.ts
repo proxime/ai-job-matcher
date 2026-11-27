@@ -61,7 +61,10 @@ describe("PUT /profile", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.text()).toContain("Add at least one skill.");
+    expect(await response.json()).toEqual({
+      code: "BAD_REQUEST",
+      message: "skills: Add at least one skill.",
+    });
     expect(db.commandCalls(UpdateCommand)).toHaveLength(0);
   });
 });
