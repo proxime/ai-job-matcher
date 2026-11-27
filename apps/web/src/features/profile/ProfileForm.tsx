@@ -16,8 +16,14 @@ const contractTypes: { value: ContractType; label: string }[] = [
 const checkboxRow = "flex min-h-11 cursor-pointer items-center gap-3";
 const checkbox = "size-5 accent-jc-pink";
 
+const emptyProfile = {
+  headline: "",
+  skills: [],
+  preferences: { remoteOnly: false, contract: [] },
+};
+
 interface ProfileFormProps {
-  profile: Profile;
+  profile: Profile | null;
   saving: boolean;
   onSave: (profile: Profile) => void;
 }
@@ -28,7 +34,10 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(Profile), defaultValues: profile });
+  } = useForm<Profile>({
+    resolver: zodResolver(Profile),
+    defaultValues: profile ?? emptyProfile,
+  });
   const baseId = useId();
   const headlineId = `${baseId}-headline`;
   const yearsId = `${baseId}-years`;

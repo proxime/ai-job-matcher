@@ -1,4 +1,4 @@
-import { ApiError } from "../../lib/api-error.ts";
+import { ApiError } from "@jm/shared";
 import { fakeDelay } from "../../lib/fake-delay.ts";
 import type { OfferDraft } from "../contracts/types.ts";
 
@@ -44,7 +44,7 @@ export async function analyzeOffer(
 
   if (request.source === "url") {
     if (new URL(request.url).hostname.includes("linkedin.")) {
-      throw new ApiError("FETCH_BLOCKED");
+      throw new ApiError(422, "FETCH_BLOCKED");
     }
   } else if (
     !request.force &&

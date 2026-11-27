@@ -6,11 +6,13 @@ import "@jm/tokens/tokens.css";
 import "./index.css";
 import { queryClient } from "./app/query-client.ts";
 import { router } from "./app/router.ts";
+import { AppToaster } from "./ui/AppToaster.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <AppToaster />
     </QueryClientProvider>
   </StrictMode>,
 );

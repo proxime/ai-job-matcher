@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyOfferPatch, type Offer } from "./index.js";
+import { applyOfferPatch, type Offer } from "./index.ts";
 
 const offer: Offer = {
   id: "offer-1",

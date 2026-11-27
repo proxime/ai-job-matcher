@@ -1,3 +1,4 @@
+import { ApiError } from "@jm/shared";
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useState } from "react";
@@ -10,7 +11,6 @@ import type { AnalyzeFormValues } from "../features/analyze/schema.ts";
 import { useCreateContract } from "../features/contracts/queries.ts";
 import type { Objective } from "../features/contracts/types.ts";
 import { useProfile } from "../features/profile/queries.ts";
-import { ApiError } from "../lib/api-error.ts";
 import { InstallExtensionLink } from "../ui/InstallExtensionLink.tsx";
 import { PageTitle } from "../ui/PageTitle.tsx";
 import { StateCard } from "../ui/StateCard.tsx";

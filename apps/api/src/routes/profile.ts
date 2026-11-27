@@ -1,18 +1,40 @@
-import { zValidator } from "@hono/zod-validator";
-import { Profile } from "@jm/shared";
-import { Hono } from "hono";
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import { getProfile, saveProfile } from "../db/profiles.ts";
+import {
+  jsonContent,
+  notFound,
+  notFoundResponse,
+  schemas,
+} from "../openapi.ts";
 import { getUserId } from "../user.ts";
 
-export const profile = new Hono()
-  .get("/", async (context) => {
+const getProfileRoute = createRoute({
+  method: "get",
+  path: "/",
+  summary: "Read the user's profile",
+  responses: {
+    200: jsonContent(schemas.Profile, "The profile"),
+    404: notFoundResponse,
+  },
+});
+
+const saveProfileRoute = createRoute({
+  method: "put",
+  path: "/",
+  summary: "Save the user's profile",
+  request: { body: jsonContent(schemas.Profile, "The profile to save") },
+  responses: { 200: jsonContent(schemas.Profile, "The saved profile") },
+});
+
+export const profile = new OpenAPIHono()
+  .openapi(getProfileRoute, async (context) => {
     const found = await getProfile(getUserId(context));
-    return found ? context.json(found) : context.notFound();
+    return found ? context.json(found, 200) : context.json(notFound, 404);
   })
-  .put("/", zValidator("json", Profile), async (context) => {
+  .openapi(saveProfileRoute, async (context) => {
     const saved = await saveProfile(
       getUserId(context),
       context.req.valid("json"),
     );
-    return context.json(saved);
+    return context.json(saved, 200);
   });

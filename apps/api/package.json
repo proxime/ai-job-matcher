@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/generate-openapi.ts && tsc",
+    "generate:openapi": "node scripts/generate-openapi.ts",
     "test": "vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1178.0",
     "@aws-sdk/lib-dynamodb": "^3.1178.0",
     "@hono/aws-lambda": "^1.0.2",
-    "@hono/zod-validator": "^0.9.1",
+    "@hono/zod-openapi": "^1.6.3",
     "@jm/shared": "workspace:*",
     "hono": "^4.13.22",
     "zod": "^4.6.7"

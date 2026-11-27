@@ -104,6 +104,20 @@ test("the HTTP API is throttled and allows only known origins", () => {
   });
 });
 
+test("preflight requests never reach the function", () => {
+  const routeKeys = Object.values(
+    template.findResources("AWS::ApiGatewayV2::Route"),
+  ).map((route) => route.Properties.RouteKey);
+
+  expect([...routeKeys].sort()).toEqual([
+    "DELETE /{proxy+}",
+    "GET /{proxy+}",
+    "PATCH /{proxy+}",
+    "POST /{proxy+}",
+    "PUT /{proxy+}",
+  ]);
+});
+
 test("the stack outputs the web address, the API address and the table names", () => {
   template.hasOutput("ApiUrl", {});
   template.hasOutput("WebUrl", {});

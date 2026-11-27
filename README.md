@@ -7,9 +7,11 @@ The project is built step by step. This page describes what exists today.
 
 ## Status
 
-- **Done:** the full web interface and its hosting on AWS.
-- **Not yet:** the API, sign-in and the AI analysis. The interface runs on
-  sample data kept in the browser, so nothing is saved after a refresh.
+- **Done:** the web interface, its hosting on AWS, and an API that stores the
+  profile and the contracts in DynamoDB.
+- **Not yet:** sign-in and the AI analysis. Until sign-in exists, everyone who
+  opens the app works on one shared demo account, and the analysis returns a
+  fixed sample result.
 
 ## What you can do in the app
 
@@ -28,7 +30,9 @@ The project is built step by step. This page describes what exists today.
 | --- | --- |
 | Amazon S3 | Stores the built web app in a private bucket |
 | Amazon CloudFront | Serves the app over HTTPS; the only reader of the bucket (Origin Access Control) |
-| AWS Lambda | Runs the deployment helpers that copy files to the bucket and clear the CDN cache |
+| Amazon API Gateway | Public HTTP API with request throttling and CORS limited to the web app |
+| AWS Lambda | Runs the API (a Hono app in one function) and the deployment helpers |
+| Amazon DynamoDB | Stores profiles and contracts in two on-demand tables |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
 Everything is deployed to `eu-north-1` as one stack, `JobMatcherStack`. Nothing
@@ -38,6 +42,9 @@ is created by hand in the console.
 
 - **Web:** React, Vite, TypeScript, React Router, TanStack Query, Tailwind CSS,
   react-hook-form with Zod
+- **API:** Hono on AWS Lambda with Zod validation. The routes produce an OpenAPI
+  document (`apps/api/openapi.json`), and the web app's client types are
+  generated from it
 - **Infrastructure:** AWS CDK (TypeScript)
 - **Monorepo:** pnpm workspaces and Turborepo
 
@@ -45,7 +52,8 @@ is created by hand in the console.
 
 ```
 apps/web         React web app
-packages/shared  Zod schemas shared by the web app and, later, the API
+apps/api         HTTP API (Hono) that runs on AWS Lambda
+packages/shared  Zod schemas shared by the web app and the API
 packages/tokens  Design tokens (CSS variables) and the Tailwind theme
 infra            AWS CDK app with the JobMatcherStack
 ```
@@ -58,14 +66,12 @@ The repository uses pnpm only.
 pnpm install
 pnpm dev      # start the web app
 pnpm lint
+pnpm test
 pnpm build    # build every package and synthesize the stack
 ```
 
-Infrastructure tests:
-
-```sh
-pnpm --filter @jm/infra test
-```
+The web app calls the deployed API. Copy `apps/web/.env.example` to
+`apps/web/.env` and set `VITE_API_URL` to the `ApiUrl` output of the stack.
 
 ## Deploying
 
@@ -82,9 +88,8 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. API and storage – API Gateway, Lambda and DynamoDB
-2. Sign-in – Amazon Cognito
-3. AI analysis – Amazon Bedrock with structured, validated responses
-4. Analysis from a link
-5. Chrome extension that analyzes the offer open in the browser
-6. CI/CD with GitHub Actions and monitoring in CloudWatch
+1. Sign-in – Amazon Cognito
+2. AI analysis – Amazon Bedrock with structured, validated responses
+3. Analysis from a link
+4. Chrome extension that analyzes the offer open in the browser
+5. CI/CD with GitHub Actions and monitoring in CloudWatch

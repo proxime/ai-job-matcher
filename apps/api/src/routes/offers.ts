@@ -1,6 +1,4 @@
-import { zValidator } from "@hono/zod-validator";
-import { OfferDraft, OfferPatch } from "@jm/shared";
-import { Hono } from "hono";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   createOffer,
   deleteOffer,
@@ -8,35 +6,90 @@ import {
   listOffers,
   updateOffer,
 } from "../db/offers.ts";
+import {
+  idParam,
+  jsonContent,
+  notFound,
+  notFoundResponse,
+  schemas,
+} from "../openapi.ts";
 import { getUserId } from "../user.ts";
 
-export const offers = new Hono()
-  .get("/", async (context) =>
-    context.json(await listOffers(getUserId(context))),
+const listOffersRoute = createRoute({
+  method: "get",
+  path: "/",
+  summary: "List the user's contracts",
+  responses: { 200: jsonContent(z.array(schemas.Offer), "The contracts") },
+});
+
+const createOfferRoute = createRoute({
+  method: "post",
+  path: "/",
+  summary: "Save an analyzed offer as a contract",
+  request: { body: jsonContent(schemas.OfferDraft, "The analyzed offer") },
+  responses: { 201: jsonContent(schemas.Offer, "The new contract") },
+});
+
+const getOfferRoute = createRoute({
+  method: "get",
+  path: "/{id}",
+  summary: "Read one contract",
+  request: { params: idParam },
+  responses: {
+    200: jsonContent(schemas.Offer, "The contract"),
+    404: notFoundResponse,
+  },
+});
+
+const updateOfferRoute = createRoute({
+  method: "patch",
+  path: "/{id}",
+  summary: "Change the status, applied-on date, notes or objectives",
+  request: {
+    params: idParam,
+    body: jsonContent(schemas.OfferPatch, "The fields to change"),
+  },
+  responses: {
+    200: jsonContent(schemas.Offer, "The updated contract"),
+    404: notFoundResponse,
+  },
+});
+
+const deleteOfferRoute = createRoute({
+  method: "delete",
+  path: "/{id}",
+  summary: "Delete a contract",
+  request: { params: idParam },
+  responses: { 204: { description: "Deleted" } },
+});
+
+export const offers = new OpenAPIHono()
+  .openapi(listOffersRoute, async (context) =>
+    context.json(await listOffers(getUserId(context)), 200),
   )
-  .post("/", zValidator("json", OfferDraft), async (context) => {
+  .openapi(createOfferRoute, async (context) => {
     const offer = await createOffer(
       getUserId(context),
       context.req.valid("json"),
     );
     return context.json(offer, 201);
   })
-  .get("/:id", async (context) => {
+  .openapi(getOfferRoute, async (context) => {
     const offer = await getOffer(
       getUserId(context),
-      context.req.param("id"),
+      context.req.valid("param").id,
     );
-    return offer ? context.json(offer) : context.notFound();
+    return offer ? context.json(offer, 200) : context.json(notFound, 404);
   })
-  .patch("/:id", zValidator("json", OfferPatch), async (context) => {
+  .openapi(updateOfferRoute, async (context) => {
     const offer = await updateOffer(
       getUserId(context),
-      context.req.param("id"),
+      context.req.valid("param").id,
       context.req.valid("json"),
     );
-    return offer ? context.json(offer) : context.notFound();
+    return offer ? context.json(offer, 200) : context.json(notFound, 404);
   })
-  .delete("/:id", async (context) => {
-    await deleteOffer(getUserId(context), context.req.param("id"));
+  .openapi(deleteOfferRoute, async (context) => {
+    await deleteOffer(getUserId(context), context.req.valid("param").id);
     return context.body(null, 204);
   });

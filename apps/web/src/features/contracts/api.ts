@@ -1,55 +1,20 @@
-import { applyOfferPatch } from "@jm/shared";
-import { ApiError } from "../../lib/api-error.ts";
-import { fakeDelay } from "../../lib/fake-delay.ts";
-import { sampleContracts } from "./sample-contracts.ts";
+import { api } from "../../lib/api-client.ts";
 import type { ContractPatch, Offer, OfferDraft } from "./types.ts";
 
-let contracts: Offer[] = sampleContracts;
+export const listContracts = (): Promise<Offer[]> => api.get("/offers");
 
-export async function listContracts(): Promise<Offer[]> {
-  await fakeDelay();
-  return contracts;
-}
+export const getContract = (id: string): Promise<Offer> =>
+  api.get("/offers/{id}", { params: { path: { id } } });
 
-export async function getContract(id: string): Promise<Offer> {
-  await fakeDelay();
-  const contract = contracts.find((candidate) => candidate.id === id);
-  if (!contract) {
-    throw new ApiError("NOT_FOUND");
-  }
-  return contract;
-}
+export const createContract = (draft: OfferDraft): Promise<Offer> =>
+  api.post("/offers", { body: draft });
 
-export async function createContract(draft: OfferDraft): Promise<Offer> {
-  await fakeDelay();
-  const number = Math.max(0, ...contracts.map((contract) => contract.number));
-  const contract: Offer = {
-    ...draft,
-    id: crypto.randomUUID(),
-    number: number + 1,
-    status: "to-send",
-  };
-  contracts = [...contracts, contract];
-  return contract;
-}
-
-export async function updateContract(
+export const updateContract = (
   id: string,
   patch: ContractPatch,
-): Promise<Offer> {
-  await fakeDelay();
-  const contract = contracts.find((candidate) => candidate.id === id);
-  if (!contract) {
-    throw new ApiError("NOT_FOUND");
-  }
-  const updated = applyOfferPatch(contract, patch);
-  contracts = contracts.map((candidate) =>
-    candidate.id === id ? updated : candidate,
-  );
-  return updated;
-}
+): Promise<Offer> =>
+  api.patch("/offers/{id}", { params: { path: { id } }, body: patch });
 
 export async function deleteContract(id: string): Promise<void> {
-  await fakeDelay();
-  contracts = contracts.filter((candidate) => candidate.id !== id);
+  await api.delete("/offers/{id}", { params: { path: { id } } });
 }

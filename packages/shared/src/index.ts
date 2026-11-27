@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export { ApiError, ApiErrorBody, ApiErrorCode } from "./api-error.ts";
+
 export const MAX_OFFER_TEXT_LENGTH = 20_000;
 
 export const ContractType = z.enum(["B2B", "UoP"]);

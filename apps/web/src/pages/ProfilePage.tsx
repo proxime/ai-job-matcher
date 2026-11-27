@@ -33,7 +33,7 @@ export function ProfilePage() {
             We couldn't load your profile. Try again in a moment.
           </p>
         )}
-        {profile.data && (
+        {profile.isSuccess && (
           <ProfileForm
             profile={profile.data}
             saving={saveProfile.isPending}

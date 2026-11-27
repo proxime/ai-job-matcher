@@ -1,0 +1,600 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Job Coast API",
+    "version": "1.0.0",
+    "description": "Profile and contract tracker for the Job Coast web app."
+  },
+  "components": {
+    "schemas": {
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "yearsOfExperience": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "minRatePlnPerHour": {
+            "type": "number",
+            "minimum": 1
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "remoteOnly": {
+                "type": "boolean"
+              },
+              "contract": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "B2B",
+                    "UoP"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "remoteOnly",
+              "contract"
+            ]
+          }
+        },
+        "required": [
+          "headline",
+          "yearsOfExperience",
+          "skills",
+          "minRatePlnPerHour",
+          "preferences"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "NOT_FOUND",
+              "INTERNAL_ERROR",
+              "FETCH_BLOCKED",
+              "NO_CONTENT"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "company": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "extension",
+              "url",
+              "paste"
+            ]
+          },
+          "rawText": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "to-send",
+              "sent",
+              "contact",
+              "hr",
+              "task",
+              "tech",
+              "offer",
+              "rejected",
+              "no-reply"
+            ]
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "recommendation": {
+                "type": "string",
+                "enum": [
+                  "apply",
+                  "quick-shot",
+                  "skip"
+                ]
+              },
+              "strengths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rateVsMinimum": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "within",
+                  "below",
+                  "unknown"
+                ]
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "done"
+                  ]
+                }
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "score",
+              "recommendation",
+              "strengths",
+              "gaps",
+              "rateVsMinimum",
+              "prep",
+              "summary"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "company",
+          "title",
+          "source",
+          "status",
+          "analysis",
+          "createdAt"
+        ]
+      },
+      "OfferDraft": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "extension",
+              "url",
+              "paste"
+            ]
+          },
+          "rawText": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "recommendation": {
+                "type": "string",
+                "enum": [
+                  "apply",
+                  "quick-shot",
+                  "skip"
+                ]
+              },
+              "strengths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rateVsMinimum": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "within",
+                  "below",
+                  "unknown"
+                ]
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "done"
+                  ]
+                }
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "score",
+              "recommendation",
+              "strengths",
+              "gaps",
+              "rateVsMinimum",
+              "prep",
+              "summary"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "company",
+          "title",
+          "source",
+          "analysis",
+          "createdAt"
+        ]
+      },
+      "OfferPatch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "to-send",
+              "sent",
+              "contact",
+              "hr",
+              "task",
+              "tech",
+              "offer",
+              "rejected",
+              "no-reply"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "appliedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "prep": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "done": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "text",
+                "done"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/profile": {
+      "get": {
+        "summary": "Read the user's profile",
+        "responses": {
+          "200": {
+            "description": "The profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save the user's profile",
+        "requestBody": {
+          "description": "The profile to save",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/offers": {
+      "get": {
+        "summary": "List the user's contracts",
+        "responses": {
+          "200": {
+            "description": "The contracts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Offer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Save an analyzed offer as a contract",
+        "requestBody": {
+          "description": "The analyzed offer",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferDraft"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/offers/{id}": {
+      "get": {
+        "summary": "Read one contract",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change the status, applied-on date, notes or objectives",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "description": "The fields to change",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfferPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Offer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a contract",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

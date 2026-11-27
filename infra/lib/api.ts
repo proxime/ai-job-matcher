@@ -37,7 +37,6 @@ export class Api extends Construct {
     props.tables.offers.grantReadWriteData(handler);
 
     const httpApi = new apigateway.HttpApi(this, "HttpApi", {
-      defaultIntegration: new HttpLambdaIntegration("Integration", handler),
       createDefaultStage: false,
       corsPreflight: {
         allowOrigins: props.allowedOrigins,
@@ -51,6 +50,18 @@ export class Api extends Construct {
         allowHeaders: ["content-type", "authorization"],
         maxAge: cdk.Duration.hours(1),
       },
+    });
+
+    httpApi.addRoutes({
+      path: "/{proxy+}",
+      methods: [
+        apigateway.HttpMethod.GET,
+        apigateway.HttpMethod.POST,
+        apigateway.HttpMethod.PUT,
+        apigateway.HttpMethod.PATCH,
+        apigateway.HttpMethod.DELETE,
+      ],
+      integration: new HttpLambdaIntegration("Integration", handler),
     });
 
     const stage = new apigateway.HttpStage(this, "Stage", {
