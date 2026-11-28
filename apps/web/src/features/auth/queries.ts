@@ -29,7 +29,12 @@ export function useSignUp() {
 export function useConfirmEmail() {
   return useMutation({
     mutationFn: confirmEmail,
-    onSuccess: () => toast.success("Email confirmed. You can sign in now."),
+    onSuccess: (result) =>
+      toast.success(
+        result === "signed-in"
+          ? "Email confirmed. Welcome to Job Coast."
+          : "Email confirmed. You can sign in now.",
+      ),
     onError: showError,
   });
 }

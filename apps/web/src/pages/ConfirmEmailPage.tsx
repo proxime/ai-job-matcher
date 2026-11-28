@@ -35,7 +35,10 @@ export function ConfirmEmailPage() {
   const submit = handleSubmit(({ code }) =>
     confirmEmail.mutate(
       { email, code },
-      { onSuccess: () => navigate("/sign-in") },
+      {
+        onSuccess: (result) =>
+          navigate(result === "signed-in" ? "/profile" : "/sign-in"),
+      },
     ),
   );
 

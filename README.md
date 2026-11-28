@@ -75,14 +75,15 @@ The web app calls the deployed API. Copy `apps/web/.env.example` to
 
 ## Deploying
 
-Build first, because the deployment uploads the contents of `apps/web/dist`.
+Run these from the repository root. Both build every package first, because
+the deployment uploads the contents of `apps/web/dist`.
 
 ```sh
-pnpm build
-cd infra
-pnpm cdk diff
-pnpm cdk deploy
+pnpm aws:diff      # show what would change
+pnpm aws:deploy    # build and deploy
 ```
+
+Other CDK commands work from the root too, for example `pnpm cdk synth`.
 
 The address of the deployed app is printed as the `WebUrl` output.
 

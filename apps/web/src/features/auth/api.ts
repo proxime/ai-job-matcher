@@ -1,5 +1,6 @@
 import type { Credentials } from "@jm/shared";
 import {
+  autoSignIn,
   confirmResetPassword,
   confirmSignUp,
   resendSignUpCode,
@@ -31,15 +32,32 @@ export async function signUp({ email, password }: Credentials) {
   await startSignUp({
     username: email,
     password,
-    options: { userAttributes: { email } },
+    options: { userAttributes: { email }, autoSignIn: true },
   });
 }
 
-export async function confirmEmail(input: { email: string; code: string }) {
-  await confirmSignUp({
+export type ConfirmEmailResult = "signed-in" | "confirmed";
+
+export async function confirmEmail(input: {
+  email: string;
+  code: string;
+}): Promise<ConfirmEmailResult> {
+  const { nextStep } = await confirmSignUp({
     username: input.email,
     confirmationCode: input.code,
   });
+
+  if (nextStep.signUpStep !== "COMPLETE_AUTO_SIGN_IN") {
+    return "confirmed";
+  }
+  try {
+    const signInOutput = await autoSignIn();
+    return signInOutput.nextStep.signInStep === "DONE"
+      ? "signed-in"
+      : "confirmed";
+  } catch {
+    return "confirmed";
+  }
 }
 
 export async function resendConfirmationCode(email: string) {
