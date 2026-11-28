@@ -1,21 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import clsx from "clsx";
+import { signInSchema } from "@jm/shared";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { z } from "zod";
+import { AuthLayout } from "../features/auth/AuthLayout.tsx";
+import { confirmEmailPath } from "../features/auth/paths.ts";
+import { useSignIn } from "../features/auth/queries.ts";
+import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
-import { button, glow, input } from "../ui/styles.ts";
-
-const signInSchema = z.object({
-  email: z
-    .string()
-    .min(1, "Enter your email.")
-    .pipe(z.email("Enter a valid email address.")),
-  password: z.string().min(1, "Enter your password."),
-});
-
-const fieldError = "text-[15px] text-jc-pink-soft";
+import { button, input } from "../ui/styles.ts";
 
 export function SignInPage() {
   const {
@@ -26,99 +19,72 @@ export function SignInPage() {
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
   });
+  const signIn = useSignIn();
   const navigate = useNavigate();
   const emailId = useId();
   const passwordId = useId();
 
+  const submit = handleSubmit((credentials) =>
+    signIn.mutate(credentials, {
+      onSuccess: (result) =>
+        navigate(
+          result === "signed-in"
+            ? "/contracts"
+            : confirmEmailPath(credentials.email),
+        ),
+    }),
+  );
+
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 py-12 text-[17px]">
-      <title>Sign in – Job Coast</title>
+    <AuthLayout
+      title="Sign in"
+      footer={
+        <>
+          No account yet? <Link to="/sign-up">Create one</Link>
+        </>
+      }
+    >
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4.5">
+        <Field label="Email" htmlFor={emailId} error={errors.email?.message}>
+          <input
+            id={emailId}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={input.onSurface}
+            {...fieldAria(emailId, { error: !!errors.email })}
+            {...register("email")}
+          />
+        </Field>
 
-      <div className="flex w-full max-w-115 flex-col gap-7">
-        <div className="text-center">
-          <p className="font-display text-[40px] italic">
-            <span className="text-jc-pink">JOB</span>{" "}
-            <span className="text-jc-teal">COAST</span>
-          </p>
-          <p className="mt-2.5 text-jc-text-body">
-            Paste a job offer, see if it is worth your time, keep every
-            contract in one place.
-          </p>
-        </div>
-
-        <form
-          noValidate
-          onSubmit={handleSubmit(() => navigate("/profile"))}
-          className={clsx(glow.pink, "flex flex-col gap-4.5 p-8")}
+        <Field
+          label="Password"
+          htmlFor={passwordId}
+          action={
+            <Link to="/forgot-password" className="text-[15px]">
+              Forgot?
+            </Link>
+          }
+          error={errors.password?.message}
         >
-          <h1 className="text-2xl font-bold">Sign in</h1>
+          <input
+            id={passwordId}
+            type="password"
+            autoComplete="current-password"
+            className={input.onSurface}
+            {...fieldAria(passwordId, { error: !!errors.password })}
+            {...register("password")}
+          />
+        </Field>
 
-          <button type="button" className={clsx(button.secondary, "bg-jc-bg")}>
-            Continue with Google
-          </button>
-
-          <div
-            aria-hidden="true"
-            className="flex items-center gap-3 text-[15px] text-jc-text-muted"
-          >
-            <span className="h-px flex-1 bg-jc-line" />
-            or
-            <span className="h-px flex-1 bg-jc-line" />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor={emailId} className="text-[15px] font-medium">
-              Email
-            </label>
-            <input
-              id={emailId}
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={input.onSurface}
-              {...fieldAria(emailId, { error: !!errors.email })}
-              {...register("email")}
-            />
-            {errors.email && (
-              <p id={`${emailId}-error`} className={fieldError}>
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between">
-              <label htmlFor={passwordId} className="text-[15px] font-medium">
-                Password
-              </label>
-              <Link to="/sign-in" className="text-[15px]">
-                Forgot?
-              </Link>
-            </div>
-            <input
-              id={passwordId}
-              type="password"
-              autoComplete="current-password"
-              className={input.onSurface}
-              {...fieldAria(passwordId, { error: !!errors.password })}
-              {...register("password")}
-            />
-            {errors.password && (
-              <p id={`${passwordId}-error`} className={fieldError}>
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          <button type="submit" className={button.primary}>
-            Sign in
-          </button>
-        </form>
-
-        <p className="text-center text-jc-text-muted">
-          No account yet? <Link to="/sign-in">Create one</Link>
-        </p>
-      </div>
-    </main>
+        <button
+          type="submit"
+          disabled={signIn.isPending}
+          className={button.primary}
+        >
+          Sign in
+        </button>
+      </form>
+    </AuthLayout>
   );
 }

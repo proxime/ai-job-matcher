@@ -6,9 +6,12 @@ import {
 import { mockClient } from "aws-sdk-client-mock";
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../app.ts";
-import { jsonRequest, sampleProfile } from "../test-fixtures.ts";
+import { jsonRequest, sampleProfile, signedInAs } from "../test-fixtures.ts";
 
 const db = mockClient(DynamoDBDocumentClient);
+
+const request = (path: string, init?: RequestInit) =>
+  app.request(path, init, signedInAs("demo"));
 
 beforeEach(() => {
   db.reset();
@@ -20,7 +23,7 @@ describe("GET /profile", () => {
       Item: { userId: "demo", lastOfferNumber: 3, ...sampleProfile },
     });
 
-    const response = await app.request("/profile");
+    const response = await request("/profile");
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(sampleProfile);
@@ -31,7 +34,7 @@ describe("GET /profile", () => {
       Item: { userId: "demo", lastOfferNumber: 3 },
     });
 
-    const response = await app.request("/profile");
+    const response = await request("/profile");
 
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ code: "NOT_FOUND" });
@@ -42,7 +45,7 @@ describe("PUT /profile", () => {
   it("saves the profile without touching the offer counter", async () => {
     db.on(UpdateCommand).resolves({});
 
-    const response = await app.request(
+    const response = await request(
       "/profile",
       jsonRequest("PUT", sampleProfile),
     );
@@ -55,7 +58,7 @@ describe("PUT /profile", () => {
   });
 
   it("rejects an invalid profile", async () => {
-    const response = await app.request(
+    const response = await request(
       "/profile",
       jsonRequest("PUT", { ...sampleProfile, skills: [] }),
     );

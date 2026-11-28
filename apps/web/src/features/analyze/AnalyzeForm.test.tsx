@@ -1,8 +1,8 @@
+import type { AnalyzeFormValues } from "@jm/shared";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AnalyzeForm } from "./AnalyzeForm.tsx";
-import type { AnalyzeFormValues } from "./schema.ts";
 
 const emptyLink: AnalyzeFormValues = { mode: "link", url: "", text: "" };
 const analyze = () => screen.getByRole("button", { name: "Analyze" });

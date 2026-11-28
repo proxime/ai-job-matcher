@@ -1,6 +1,9 @@
 import { ApiError } from "@jm/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOffer } from "../test-fixtures.ts";
+import { endExpiredSession, getAccessToken } from "./auth.ts";
+
+vi.mock("./auth.ts");
 
 const fetchMock = vi.fn<(request: Request) => Promise<Response>>();
 vi.stubGlobal("fetch", fetchMock);
@@ -17,6 +20,8 @@ const lastRequest = () => fetchMock.mock.calls.at(-1)![0];
 
 beforeEach(() => {
   fetchMock.mockReset();
+  vi.mocked(endExpiredSession).mockReset();
+  vi.mocked(getAccessToken).mockResolvedValue("access-token");
 });
 
 describe("api", () => {
@@ -63,6 +68,32 @@ describe("api", () => {
       status: 502,
       code: "UNKNOWN",
     });
+  });
+
+  it("sends the access token of the signed-in user", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, []));
+
+    await api.get("/offers");
+
+    expect(lastRequest().headers.get("Authorization")).toBe(
+      "Bearer access-token",
+    );
+  });
+
+  it("sends no Authorization header when nobody is signed in", async () => {
+    vi.mocked(getAccessToken).mockResolvedValue(undefined);
+    fetchMock.mockResolvedValue(jsonResponse(200, []));
+
+    await api.get("/offers");
+
+    expect(lastRequest().headers.has("Authorization")).toBe(false);
+  });
+
+  it("ends the session when the API rejects the token", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(401, { message: "Unauthorized" }));
+
+    await expect(api.get("/offers")).rejects.toMatchObject({ status: 401 });
+    expect(endExpiredSession).toHaveBeenCalledOnce();
   });
 
   it("resolves without data for an empty response", async () => {

@@ -6,6 +6,7 @@ import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as cdk from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import { Api } from "./api";
+import { Auth } from "./auth";
 import { DataTables } from "./data-tables";
 
 const webDistPath = path.join(__dirname, "../../apps/web/dist");
@@ -51,7 +52,10 @@ export class InfraStack extends cdk.Stack {
 
     const tables = new DataTables(this, "Tables");
 
+    const auth = new Auth(this, "Auth");
+
     const api = new Api(this, "Api", {
+      auth,
       tables,
       allowedOrigins: [webUrl, "http://localhost:5173"],
     });
@@ -59,6 +63,14 @@ export class InfraStack extends cdk.Stack {
     new cdk.CfnOutput(this, "WebUrl", { value: webUrl });
 
     new cdk.CfnOutput(this, "ApiUrl", { value: api.url });
+
+    new cdk.CfnOutput(this, "UserPoolId", {
+      value: auth.userPool.userPoolId,
+    });
+
+    new cdk.CfnOutput(this, "UserPoolClientId", {
+      value: auth.webClient.userPoolClientId,
+    });
 
     new cdk.CfnOutput(this, "ProfilesTableName", {
       value: tables.profiles.tableName,

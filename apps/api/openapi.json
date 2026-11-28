@@ -5,7 +5,19 @@
     "version": "1.0.0",
     "description": "Profile and contract tracker for the Job Coast web app."
   },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
       "Profile": {
         "type": "object",
@@ -68,6 +80,7 @@
             "type": "string",
             "enum": [
               "BAD_REQUEST",
+              "UNAUTHORIZED",
               "NOT_FOUND",
               "INTERNAL_ERROR",
               "FETCH_BLOCKED",

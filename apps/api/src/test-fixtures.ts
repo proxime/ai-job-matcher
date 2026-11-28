@@ -34,3 +34,9 @@ export const sampleOffer: Offer = {
     prep: [{ text: "Learn BPMN basics", done: false }],
   },
 };
+
+export const signedInAs = (userId: string) => ({
+  event: {
+    requestContext: { authorizer: { jwt: { claims: { sub: userId } } } },
+  },
+});

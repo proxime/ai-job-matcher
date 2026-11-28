@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { useNavigate } from "react-router";
+import { AccountCard } from "../features/auth/AccountCard.tsx";
 import { ProfileForm } from "../features/profile/ProfileForm.tsx";
 import { useProfile, useSaveProfile } from "../features/profile/queries.ts";
 import { InstallExtensionLink } from "../ui/InstallExtensionLink.tsx";
@@ -61,6 +62,7 @@ export function ProfilePage() {
           </p>
           <InstallExtensionLink />
         </div>
+        <AccountCard />
       </aside>
     </div>
   );

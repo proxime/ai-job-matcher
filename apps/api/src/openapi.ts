@@ -1,4 +1,5 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
+import type { Env } from "./user.ts";
 import {
   ApiErrorBody,
   Offer,
@@ -33,7 +34,7 @@ export const badRequestResponse = jsonContent(
 );
 
 export const createRouter = () =>
-  new OpenAPIHono({
+  new OpenAPIHono<Env>({
     defaultHook: (result, context) => {
       if (result.success) {
         return;

@@ -1,5 +1,6 @@
-import { MAX_OFFER_TEXT_LENGTH } from "@jm/shared";
 import { z } from "zod";
+
+export const MAX_OFFER_TEXT_LENGTH = 20_000;
 
 const offerLink = z
   .string()

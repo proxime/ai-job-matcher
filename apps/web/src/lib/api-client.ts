@@ -5,9 +5,20 @@ import createClient, {
   type MethodResponse,
 } from "openapi-fetch";
 import type { paths } from "./api-schema.ts";
+import { endExpiredSession, getAccessToken } from "./auth.ts";
 
 const client = createClient<paths>({
   baseUrl: import.meta.env.VITE_API_URL,
+});
+
+client.use({
+  async onRequest({ request }) {
+    const accessToken = await getAccessToken();
+    if (accessToken) {
+      request.headers.set("Authorization", `Bearer ${accessToken}`);
+    }
+    return request;
+  },
 });
 
 type Client = typeof client;
@@ -37,6 +48,9 @@ function requestWith<SelectedMethod extends Method>(method: SelectedMethod) {
   ): Promise<MethodResponse<Client, SelectedMethod, Path>> => {
     const { data, error, response } = await send(method, path, options);
 
+    if (response.status === 401) {
+      await endExpiredSession();
+    }
     if (!response.ok) {
       const body = ApiErrorBody.safeParse(error);
       throw new ApiError(

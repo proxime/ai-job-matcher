@@ -6,6 +6,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
-    env: { VITE_API_URL: "https://api.test" },
+    env: {
+      VITE_API_URL: "https://api.test",
+      VITE_USER_POOL_ID: "eu-north-1_testPool",
+      VITE_USER_POOL_CLIENT_ID: "test-client-id",
+    },
   },
 });

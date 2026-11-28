@@ -10,9 +10,12 @@ import type { Offer } from "@jm/shared";
 import { mockClient } from "aws-sdk-client-mock";
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../app.ts";
-import { jsonRequest, sampleOffer } from "../test-fixtures.ts";
+import { jsonRequest, sampleOffer, signedInAs } from "../test-fixtures.ts";
 
 const db = mockClient(DynamoDBDocumentClient);
+
+const request = (path: string, init?: RequestInit) =>
+  app.request(path, init, signedInAs("demo"));
 const stored = { userId: "demo", ...sampleOffer };
 const { id, number: _number, status: _status, ...draft } = sampleOffer;
 
@@ -26,7 +29,7 @@ describe("GET /offers", () => {
   it("returns the user's offers without the storage key", async () => {
     db.on(QueryCommand).resolves({ Items: [stored] });
 
-    const response = await app.request("/offers");
+    const response = await request("/offers");
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([sampleOffer]);
@@ -44,7 +47,7 @@ describe("GET /offers", () => {
       })
       .resolvesOnce({ Items: [{ ...stored, id: "offer-2" }] });
 
-    const response = await app.request("/offers");
+    const response = await request("/offers");
 
     expect(await response.json()).toHaveLength(2);
   });
@@ -55,7 +58,7 @@ describe("POST /offers", () => {
     db.on(UpdateCommand).resolves({ Attributes: { lastOfferNumber: 15 } });
     db.on(PutCommand).resolves({});
 
-    const response = await app.request("/offers", jsonRequest("POST", draft));
+    const response = await request("/offers", jsonRequest("POST", draft));
     const created = (await response.json()) as Offer;
 
     expect(response.status).toBe(201);
@@ -73,7 +76,7 @@ describe("POST /offers", () => {
   });
 
   it("rejects a body that doesn't match the schema", async () => {
-    const response = await app.request(
+    const response = await request(
       "/offers",
       jsonRequest("POST", { ...draft, company: "" }),
     );
@@ -87,7 +90,7 @@ describe("POST /offers", () => {
   });
 
   it("rejects a body that isn't JSON", async () => {
-    const response = await app.request("/offers", {
+    const response = await request("/offers", {
       ...jsonRequest("POST", {}),
       body: "not json",
     });
@@ -101,7 +104,7 @@ describe("GET /offers/:id", () => {
   it("returns one offer", async () => {
     db.on(GetCommand).resolves({ Item: stored });
 
-    const response = await app.request(`/offers/${id}`);
+    const response = await request(`/offers/${id}`);
 
     expect(await response.json()).toEqual(sampleOffer);
     expect(db.commandCalls(GetCommand)[0].args[0].input.Key).toEqual({
@@ -113,7 +116,7 @@ describe("GET /offers/:id", () => {
   it("answers 404 when the offer doesn't exist", async () => {
     db.on(GetCommand).resolves({});
 
-    const response = await app.request(`/offers/${id}`);
+    const response = await request(`/offers/${id}`);
 
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ code: "NOT_FOUND" });
@@ -125,7 +128,7 @@ describe("PATCH /offers/:id", () => {
     db.on(GetCommand).resolves({ Item: stored });
     db.on(PutCommand).resolves({});
 
-    const response = await app.request(
+    const response = await request(
       `/offers/${id}`,
       jsonRequest("PATCH", { status: "sent" }),
     );
@@ -140,7 +143,7 @@ describe("PATCH /offers/:id", () => {
     });
     db.on(PutCommand).resolves({});
 
-    const response = await app.request(
+    const response = await request(
       `/offers/${id}`,
       jsonRequest("PATCH", { appliedAt: null }),
     );
@@ -154,7 +157,7 @@ describe("PATCH /offers/:id", () => {
     db.on(GetCommand).resolves({ Item: stored });
     db.on(PutCommand).resolves({});
 
-    const response = await app.request(
+    const response = await request(
       `/offers/${id}`,
       jsonRequest("PATCH", { prep }),
     );
@@ -170,7 +173,7 @@ describe("PATCH /offers/:id", () => {
   it("answers 404 and saves nothing when the offer doesn't exist", async () => {
     db.on(GetCommand).resolves({});
 
-    const response = await app.request(
+    const response = await request(
       `/offers/${id}`,
       jsonRequest("PATCH", { status: "sent" }),
     );
@@ -180,7 +183,7 @@ describe("PATCH /offers/:id", () => {
   });
 
   it("rejects an unknown status", async () => {
-    const response = await app.request(
+    const response = await request(
       `/offers/${id}`,
       jsonRequest("PATCH", { status: "done" }),
     );
@@ -193,7 +196,7 @@ describe("DELETE /offers/:id", () => {
   it("deletes the offer and answers with no content", async () => {
     db.on(DeleteCommand).resolves({});
 
-    const response = await app.request(`/offers/${id}`, { method: "DELETE" });
+    const response = await request(`/offers/${id}`, { method: "DELETE" });
 
     expect(response.status).toBe(204);
     expect(db.commandCalls(DeleteCommand)[0].args[0].input.Key).toEqual({
@@ -204,8 +207,26 @@ describe("DELETE /offers/:id", () => {
 });
 
 describe("the app as a whole", () => {
+  it("answers 401 when the request carries no verified user", async () => {
+    const response = await app.request("/offers");
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ code: "UNAUTHORIZED" });
+    expect(db.commandCalls(QueryCommand)).toHaveLength(0);
+  });
+
+  it("reads and writes only the signed-in user's data", async () => {
+    db.on(QueryCommand).resolves({ Items: [] });
+
+    await app.request("/offers", undefined, signedInAs("another-user"));
+
+    expect(
+      db.commandCalls(QueryCommand)[0].args[0].input.ExpressionAttributeValues,
+    ).toEqual({ ":userId": "another-user" });
+  });
+
   it("answers 404 for unknown routes", async () => {
-    const response = await app.request("/nope");
+    const response = await request("/nope");
 
     expect(response.status).toBe(404);
   });
@@ -213,7 +234,7 @@ describe("the app as a whole", () => {
   it("answers 500 without leaking details when something breaks", async () => {
     db.on(QueryCommand).rejects(new Error("table is on fire"));
 
-    const response = await app.request("/offers");
+    const response = await request("/offers");
 
     expect(response.status).toBe(500);
     expect(await response.text()).not.toContain("fire");

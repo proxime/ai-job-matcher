@@ -104,6 +104,35 @@ test("the HTTP API is throttled and allows only known origins", () => {
   });
 });
 
+test("anyone can sign up with an email and the user pool is kept", () => {
+  template.hasResourceProperties("AWS::Cognito::UserPool", {
+    UsernameAttributes: ["email"],
+    AutoVerifiedAttributes: ["email"],
+    AdminCreateUserConfig: { AllowAdminCreateUserOnly: false },
+  });
+  template.hasResource("AWS::Cognito::UserPool", { DeletionPolicy: "Retain" });
+});
+
+test("the web client is public and signs in with SRP", () => {
+  template.hasResourceProperties("AWS::Cognito::UserPoolClient", {
+    GenerateSecret: Match.absent(),
+    ExplicitAuthFlows: Match.arrayWith(["ALLOW_USER_SRP_AUTH"]),
+    EnableTokenRevocation: true,
+  });
+});
+
+test("every API route requires a signed-in user", () => {
+  const routes = Object.values(
+    template.findResources("AWS::ApiGatewayV2::Route"),
+  );
+
+  expect(routes).toHaveLength(5);
+  for (const route of routes) {
+    expect(route.Properties.AuthorizationType).toBe("JWT");
+    expect(route.Properties.AuthorizerId).toBeDefined();
+  }
+});
+
 test("preflight requests never reach the function", () => {
   const routeKeys = Object.values(
     template.findResources("AWS::ApiGatewayV2::Route"),

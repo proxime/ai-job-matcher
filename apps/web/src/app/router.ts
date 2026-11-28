@@ -1,26 +1,47 @@
 import { createBrowserRouter, redirect } from "react-router";
+import {
+  redirectSignedInUser,
+  requireUser,
+} from "../features/auth/guards.ts";
 import { AnalyzePage } from "../pages/AnalyzePage.tsx";
+import { ConfirmEmailPage } from "../pages/ConfirmEmailPage.tsx";
 import { ContractDetailsPage } from "../pages/ContractDetailsPage.tsx";
 import { ContractsPage } from "../pages/ContractsPage.tsx";
 import { ExtensionPage } from "../pages/ExtensionPage.tsx";
+import { ForgotPasswordPage } from "../pages/ForgotPasswordPage.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { ProfilePage } from "../pages/ProfilePage.tsx";
 import { SignInPage } from "../pages/SignInPage.tsx";
+import { SignUpPage } from "../pages/SignUpPage.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 
 export const router = createBrowserRouter([
-  { path: "/sign-in", Component: SignInPage },
   {
-    path: "/",
-    Component: AppLayout,
+    HydrateFallback: () => null,
     children: [
-      { index: true, loader: () => redirect("/contracts") },
-      { path: "contracts", Component: ContractsPage },
-      { path: "contracts/:contractId", Component: ContractDetailsPage },
-      { path: "analyze", Component: AnalyzePage },
-      { path: "profile", Component: ProfilePage },
-      { path: "extension", Component: ExtensionPage },
-      { path: "*", Component: NotFoundPage },
+      {
+        loader: redirectSignedInUser,
+        children: [
+          { path: "/sign-in", Component: SignInPage },
+          { path: "/sign-up", Component: SignUpPage },
+          { path: "/confirm-email", Component: ConfirmEmailPage },
+          { path: "/forgot-password", Component: ForgotPasswordPage },
+        ],
+      },
+      {
+        path: "/",
+        loader: requireUser,
+        Component: AppLayout,
+        children: [
+          { index: true, loader: () => redirect("/contracts") },
+          { path: "contracts", Component: ContractsPage },
+          { path: "contracts/:contractId", Component: ContractDetailsPage },
+          { path: "analyze", Component: AnalyzePage },
+          { path: "profile", Component: ProfilePage },
+          { path: "extension", Component: ExtensionPage },
+          { path: "*", Component: NotFoundPage },
+        ],
+      },
     ],
   },
 ]);

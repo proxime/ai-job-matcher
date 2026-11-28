@@ -2,6 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
   - "infra"
+packageExtensions:
+  aws-sdk-client-mock:
+    dependencies:
+      '@smithy/types': ^4.0.0
 allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true

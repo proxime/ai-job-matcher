@@ -4,12 +4,20 @@ import { HTTPException } from "hono/http-exception";
 import { notFound } from "./openapi.ts";
 import { offers } from "./routes/offers.ts";
 import { profile } from "./routes/profile.ts";
+import type { Env } from "./user.ts";
 
-export const app = new OpenAPIHono()
+export const app = new OpenAPIHono<Env>()
   .route("/profile", profile)
   .route("/offers", offers)
   .notFound((context) => context.json(notFound, 404))
   .onError((error, context) => {
+    if (error instanceof HTTPException && error.status === 401) {
+      const body: ApiErrorBody = {
+        code: "UNAUTHORIZED",
+        message: error.message,
+      };
+      return context.json(body, 401);
+    }
     if (error instanceof HTTPException && error.status === 400) {
       const body: ApiErrorBody = {
         code: "BAD_REQUEST",
@@ -27,3 +35,9 @@ export const app = new OpenAPIHono()
     };
     return context.json(body, 500);
   });
+
+app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
+  type: "http",
+  scheme: "bearer",
+  bearerFormat: "JWT",
+});

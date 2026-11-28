@@ -281,7 +281,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "BAD_REQUEST" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT";
+            code: "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT";
             message: string;
         };
         Offer: {

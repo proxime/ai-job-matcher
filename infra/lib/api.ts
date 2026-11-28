@@ -1,15 +1,18 @@
 import * as path from "node:path";
 import * as apigateway from "aws-cdk-lib/aws-apigatewayv2";
+import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as nodejs from "aws-cdk-lib/aws-lambda-nodejs";
 import * as cdk from "aws-cdk-lib/core";
 import { Construct } from "constructs";
+import type { Auth } from "./auth";
 import type { DataTables } from "./data-tables";
 
 const handlerPath = path.join(__dirname, "../../apps/api/src/handler.ts");
 
 interface ApiProps {
+  auth: Auth;
   tables: DataTables;
   allowedOrigins: string[];
 }
@@ -62,6 +65,11 @@ export class Api extends Construct {
         apigateway.HttpMethod.DELETE,
       ],
       integration: new HttpLambdaIntegration("Integration", handler),
+      authorizer: new HttpUserPoolAuthorizer(
+        "Authorizer",
+        props.auth.userPool,
+        { userPoolClients: [props.auth.webClient] },
+      ),
     });
 
     const stage = new apigateway.HttpStage(this, "Stage", {

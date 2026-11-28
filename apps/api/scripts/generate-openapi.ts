@@ -8,6 +8,7 @@ const document = app.getOpenAPI31Document({
     version: "1.0.0",
     description: "Profile and contract tracker for the Job Coast web app.",
   },
+  security: [{ bearerAuth: [] }],
 });
 
 writeFileSync(

@@ -1,4 +1,4 @@
-import { ApiError } from "@jm/shared";
+import { ApiError, type AnalyzeFormValues } from "@jm/shared";
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useState } from "react";
@@ -7,7 +7,6 @@ import { AnalyzeForm } from "../features/analyze/AnalyzeForm.tsx";
 import { AnalyzeProgress } from "../features/analyze/AnalyzeProgress.tsx";
 import { AnalyzeResultView } from "../features/analyze/AnalyzeResultView.tsx";
 import { analyzeOffer } from "../features/analyze/api.ts";
-import type { AnalyzeFormValues } from "../features/analyze/schema.ts";
 import { useCreateContract } from "../features/contracts/queries.ts";
 import type { Objective } from "../features/contracts/types.ts";
 import { useProfile } from "../features/profile/queries.ts";
