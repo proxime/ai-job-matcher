@@ -3,6 +3,7 @@ import {
   redirectSignedInUser,
   requireUser,
 } from "../features/auth/guards.ts";
+import { requireProfile } from "../features/profile/guards.ts";
 import { AnalyzePage } from "../pages/AnalyzePage.tsx";
 import { ConfirmEmailPage } from "../pages/ConfirmEmailPage.tsx";
 import { ContractDetailsPage } from "../pages/ContractDetailsPage.tsx";
@@ -13,11 +14,12 @@ import { NotFoundPage } from "../pages/NotFoundPage.tsx";
 import { ProfilePage } from "../pages/ProfilePage.tsx";
 import { SignInPage } from "../pages/SignInPage.tsx";
 import { SignUpPage } from "../pages/SignUpPage.tsx";
+import { LoadingScreen } from "../ui/LoadingScreen.tsx";
 import { AppLayout } from "./AppLayout.tsx";
 
 export const router = createBrowserRouter([
   {
-    HydrateFallback: () => null,
+    HydrateFallback: LoadingScreen,
     children: [
       {
         loader: redirectSignedInUser,
@@ -34,9 +36,14 @@ export const router = createBrowserRouter([
         Component: AppLayout,
         children: [
           { index: true, loader: () => redirect("/contracts") },
-          { path: "contracts", Component: ContractsPage },
-          { path: "contracts/:contractId", Component: ContractDetailsPage },
-          { path: "analyze", Component: AnalyzePage },
+          {
+            loader: requireProfile,
+            children: [
+              { path: "contracts", Component: ContractsPage },
+              { path: "contracts/:contractId", Component: ContractDetailsPage },
+              { path: "analyze", Component: AnalyzePage },
+            ],
+          },
           { path: "profile", Component: ProfilePage },
           { path: "extension", Component: ExtensionPage },
           { path: "*", Component: NotFoundPage },

@@ -1,11 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getProfile, saveProfile } from "./api.ts";
 
-const profileKey = ["profile"] as const;
+export const profileQuery = queryOptions({
+  queryKey: ["profile"],
+  queryFn: getProfile,
+});
 
 export function useProfile() {
-  return useQuery({ queryKey: profileKey, queryFn: getProfile });
+  return useQuery(profileQuery);
 }
 
 export function useSaveProfile() {
@@ -14,7 +22,7 @@ export function useSaveProfile() {
   return useMutation({
     mutationFn: saveProfile,
     onSuccess: (profile) => {
-      queryClient.setQueryData(profileKey, profile);
+      queryClient.setQueryData(profileQuery.queryKey, profile);
       toast.success("Profile saved.");
     },
     onError: () =>
