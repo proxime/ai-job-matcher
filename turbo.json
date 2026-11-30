@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", "cdk.out/**"]
+      "outputs": ["dist/**", "cdk.out/**", ".output/**"]
     },
     "test": { "dependsOn": ["^build"] },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }

@@ -58,3 +58,43 @@
   --shadow-glow-cta: var(--jc-glow-cta);
   --text-shadow-glow-score: var(--jc-glow-score);
 }
+
+/* Shared component classes for the web app and the extension.
+   Defined with @utility so that variants (hover:, sm:, ...) work on them and a
+   single utility next to them, such as mt-2 or bg-jc-bg, still wins. */
+
+@utility btn-primary {
+  @apply inline-flex min-h-13 cursor-pointer items-center justify-center rounded-jc bg-jc-pink px-7 font-bold text-jc-bg no-underline hover:text-jc-bg disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-secondary {
+  @apply inline-flex min-h-12.5 cursor-pointer items-center justify-center rounded-jc border border-jc-border px-5 font-medium text-jc-text no-underline hover:bg-jc-surface-active hover:text-jc-text disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-teal {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-jc border border-jc-teal px-5 font-bold text-jc-teal no-underline hover:text-jc-teal disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility input-on-page {
+  @apply min-h-12.5 w-full rounded-jc border border-jc-border bg-jc-surface px-3.5 text-jc-text placeholder:text-jc-text-muted aria-invalid:border-jc-pink-soft;
+}
+
+@utility input-on-surface {
+  @apply min-h-12.5 w-full rounded-jc border border-jc-border bg-jc-bg px-3.5 text-jc-text placeholder:text-jc-text-muted aria-invalid:border-jc-pink-soft;
+}
+
+@utility glow-pink {
+  @apply rounded-jc-lg border border-jc-glow-pink bg-jc-surface shadow-glow-pink;
+}
+
+@utility glow-teal {
+  @apply rounded-jc-lg border border-jc-glow-teal bg-jc-surface shadow-glow-teal;
+}
+
+@utility glow-amber {
+  @apply rounded-jc-lg border border-jc-glow-amber bg-jc-surface shadow-glow-amber;
+}
+
+@utility glow-lavender {
+  @apply rounded-jc-lg border border-jc-glow-lavender bg-jc-surface shadow-glow-lavender;
+}

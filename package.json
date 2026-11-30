@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --filter @jm/web",
+    "dev:extension": "turbo run dev --filter @jm/extension",
     "lint": "eslint .",
     "test": "turbo run test",
     "cdk": "pnpm --filter @jm/infra exec cdk",

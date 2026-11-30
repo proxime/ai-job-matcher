@@ -33,8 +33,8 @@ export class Auth extends Construct {
       authFlows: { userSrp: true },
       preventUserExistenceErrors: true,
       enableTokenRevocation: true,
-      accessTokenValidity: cdk.Duration.hours(1),
-      idTokenValidity: cdk.Duration.hours(1),
+      accessTokenValidity: cdk.Duration.hours(8),
+      idTokenValidity: cdk.Duration.hours(8),
       refreshTokenValidity: cdk.Duration.days(30),
     });
   }

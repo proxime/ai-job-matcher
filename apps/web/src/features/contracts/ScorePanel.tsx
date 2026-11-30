@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import { glow } from "../../ui/styles.ts";
 import { isStrongScore, recommendationHeadline } from "./status.ts";
 import type { Analysis } from "./types.ts";
 
@@ -15,10 +14,7 @@ export function ScorePanel({ analysis, children }: ScorePanelProps) {
   return (
     <aside
       aria-label="Match and actions"
-      className={clsx(
-        glow.pink,
-        "flex w-full flex-col gap-5 p-7 lg:w-85 lg:shrink-0",
-      )}
+      className="glow-pink flex w-full flex-col gap-5 p-7 lg:w-85 lg:shrink-0"
     >
       <div>
         <p className="text-[15px] text-jc-text-muted">Match</p>

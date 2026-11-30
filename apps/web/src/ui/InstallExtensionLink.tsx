@@ -1,10 +1,14 @@
 import clsx from "clsx";
 import { Link } from "react-router";
-import { button } from "./styles.ts";
+
+const variantClass = {
+  primary: "btn-primary",
+  teal: "btn-teal",
+};
 
 interface InstallExtensionLinkProps {
   label?: string;
-  variant?: keyof typeof button;
+  variant?: keyof typeof variantClass;
   className?: string;
 }
 
@@ -14,7 +18,7 @@ export function InstallExtensionLink({
   className,
 }: InstallExtensionLinkProps) {
   return (
-    <Link to="/extension" className={clsx(button[variant], className)}>
+    <Link to="/extension" className={clsx(variantClass[variant], className)}>
       {label}
     </Link>
   );

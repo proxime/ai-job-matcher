@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@jm/tokens/theme.css";
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-dvh bg-jc-bg font-body text-base text-jc-text;
+  }
+
+  a {
+    @apply text-jc-pink-soft underline hover:text-jc-pink-hover;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-jc-teal;
+  }
+}

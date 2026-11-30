@@ -185,6 +185,9 @@ test("the web client is public and signs in with SRP", () => {
     GenerateSecret: Match.absent(),
     ExplicitAuthFlows: Match.arrayWith(["ALLOW_USER_SRP_AUTH"]),
     EnableTokenRevocation: true,
+    AccessTokenValidity: 480,
+    IdTokenValidity: 480,
+    TokenValidityUnits: { AccessToken: "minutes", IdToken: "minutes" },
   });
 });
 

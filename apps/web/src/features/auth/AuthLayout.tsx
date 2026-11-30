@@ -1,6 +1,4 @@
-import clsx from "clsx";
 import type { ReactNode } from "react";
-import { glow } from "../../ui/styles.ts";
 
 interface AuthLayoutProps {
   title: string;
@@ -25,7 +23,7 @@ export function AuthLayout({ title, children, footer }: AuthLayoutProps) {
           </p>
         </div>
 
-        <div className={clsx(glow.pink, "flex flex-col gap-4.5 p-8")}>
+        <div className="glow-pink flex flex-col gap-4.5 p-8">
           <h1 className="text-2xl font-bold">{title}</h1>
           {children}
         </div>

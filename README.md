@@ -10,7 +10,8 @@ The project is built step by step. This page describes what exists today.
 - **Done:** the web interface and its hosting on AWS, sign-in with email and
   password, an API that stores each user's profile and contracts in DynamoDB,
   and the AI analysis of an offer given as a link or as pasted text.
-- **Not yet:** the browser extension.
+- **In progress:** the browser extension. Clicking its icon shows a card on the
+  page with every screen on sample data; it does not read pages or sign in yet.
 
 ## What you can do in the app
 
@@ -69,8 +70,9 @@ in the console.
 ```
 apps/web         React web app
 apps/api         HTTP API (Hono) that runs on AWS Lambda
+apps/extension   Chrome extension (Manifest V3, a card shown on the page) built with WXT
 packages/shared  Zod schemas shared by the web app and the API
-packages/tokens  Design tokens (CSS variables) and the Tailwind theme
+packages/tokens  Design tokens (CSS variables), the Tailwind theme and shared class recipes
 infra            AWS CDK app with the JobMatcherStack
 ```
 
@@ -80,7 +82,8 @@ The repository uses pnpm only.
 
 ```sh
 pnpm install
-pnpm dev      # start the web app
+pnpm dev              # start the web app
+pnpm dev:extension    # start a browser with the extension loaded
 pnpm lint
 pnpm test
 pnpm build    # build every package and synthesize the stack
@@ -94,6 +97,21 @@ stack accepts requests from `localhost`.
 The deployed web app does not use `.env`. Each stack writes a `config.json`
 next to the app with its own addresses, and the app reads it on start, so one
 build works in both environments.
+
+## Trying the extension
+
+```sh
+pnpm --filter @jm/extension build
+```
+
+Open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and
+pick `apps/extension/.output/chrome-mv3`. Open any website and click the
+extension icon: a card appears in the bottom right corner, and a second click
+hides it. `pnpm dev:extension` starts a browser with the extension loaded and
+reloads it on every change.
+
+Copy `apps/extension/.env.example` to `apps/extension/.env` and set
+`WXT_APP_URL` to the address of the web app the extension should link to.
 
 ## Deploying
 

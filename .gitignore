@@ -4,3 +4,5 @@ cdk.out
 .turbo
 temp
 .bundle-under-test.mjs
+.output
+.wxt

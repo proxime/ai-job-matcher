@@ -8,7 +8,6 @@ import { confirmEmailPath } from "../features/auth/paths.ts";
 import { useSignIn } from "../features/auth/queries.ts";
 import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
-import { button, input } from "../ui/styles.ts";
 
 export function SignInPage() {
   const {
@@ -51,7 +50,7 @@ export function SignInPage() {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(emailId, { error: !!errors.email })}
             {...register("email")}
           />
@@ -71,7 +70,7 @@ export function SignInPage() {
             id={passwordId}
             type="password"
             autoComplete="current-password"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(passwordId, { error: !!errors.password })}
             {...register("password")}
           />
@@ -80,7 +79,7 @@ export function SignInPage() {
         <button
           type="submit"
           disabled={signIn.isPending}
-          className={button.primary}
+          className="btn-primary"
         >
           Sign in
         </button>

@@ -10,7 +10,6 @@ import { useId, useRef, type KeyboardEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Field } from "../../ui/Field.tsx";
 import { fieldAria } from "../../ui/field-aria.ts";
-import { button, input } from "../../ui/styles.ts";
 
 const tabs: { id: AnalyzeMode; label: string }[] = [
   { id: "link", label: "Paste link" },
@@ -107,7 +106,7 @@ export function AnalyzeForm({ defaultValues, onSubmit }: AnalyzeFormProps) {
               id={inputId}
               type="url"
               placeholder="https://"
-              className={input.onPage}
+              className="input-on-page"
               {...fieldAria(inputId, { hint: true, error: !!errors.url })}
               {...register("url")}
             />
@@ -122,7 +121,7 @@ export function AnalyzeForm({ defaultValues, onSubmit }: AnalyzeFormProps) {
             <textarea
               id={inputId}
               rows={10}
-              className={clsx(input.onPage, "resize-y py-3.5 leading-normal")}
+              className="input-on-page resize-y py-3.5 leading-normal"
               {...fieldAria(inputId, { hint: true, error: !!errors.text })}
               {...register("text")}
             />
@@ -131,7 +130,7 @@ export function AnalyzeForm({ defaultValues, onSubmit }: AnalyzeFormProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className={button.primary}>
+        <button type="submit" className="btn-primary">
           Analyze
         </button>
         <span className="text-[15px] text-jc-text-muted">

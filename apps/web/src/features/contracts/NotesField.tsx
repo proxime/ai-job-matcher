@@ -1,6 +1,4 @@
-import clsx from "clsx";
 import { useId, useState } from "react";
-import { input } from "../../ui/styles.ts";
 
 interface NotesFieldProps {
   initialNotes: string;
@@ -26,7 +24,7 @@ export function NotesField({ initialNotes, onSave }: NotesFieldProps) {
             onSave(notes);
           }
         }}
-        className={clsx(input.onPage, "resize-y py-3.5 leading-normal")}
+        className="input-on-page resize-y py-3.5 leading-normal"
       />
     </section>
   );

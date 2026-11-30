@@ -1,7 +1,5 @@
-import clsx from "clsx";
 import { Link } from "react-router";
 import { StateCard } from "../ui/StateCard.tsx";
-import { button } from "../ui/styles.ts";
 
 export function ExtensionPage() {
   return (
@@ -13,7 +11,7 @@ export function ExtensionPage() {
       </p>
       <Link
         to="/analyze"
-        className={clsx(button.primary, "mt-2 self-start")}
+        className="btn-primary mt-2 self-start"
       >
         Analyze an offer
       </Link>

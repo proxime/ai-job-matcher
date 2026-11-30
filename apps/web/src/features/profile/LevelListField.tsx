@@ -1,5 +1,4 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { button, input } from "../../ui/styles.ts";
 
 interface LevelOption<Level> {
   value: Level;
@@ -97,7 +96,7 @@ export function LevelListField<Level extends string | number>({
             placeholder={namePlaceholder}
             aria-invalid={!!message || undefined}
             aria-describedby={message ? messageId : undefined}
-            className={input.onSurface}
+            className="input-on-surface"
           />
         </div>
 
@@ -110,7 +109,7 @@ export function LevelListField<Level extends string | number>({
             value={levelIndex}
             onChange={(event) => setLevelIndex(event.target.value)}
             aria-describedby={message ? messageId : undefined}
-            className={input.onSurface}
+            className="input-on-surface"
           >
             <option value={NO_LEVEL}>Choose</option>
             {levels.map((option, index) => (
@@ -121,7 +120,7 @@ export function LevelListField<Level extends string | number>({
           </select>
         </div>
 
-        <button type="button" onClick={add} className={button.secondary}>
+        <button type="button" onClick={add} className="btn-secondary">
           + {addLabel}
         </button>
       </div>

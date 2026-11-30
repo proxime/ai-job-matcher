@@ -10,7 +10,6 @@ import {
 } from "../features/auth/queries.ts";
 import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
-import { button, input } from "../ui/styles.ts";
 
 export function ConfirmEmailPage() {
   const [searchParams] = useSearchParams();
@@ -58,7 +57,7 @@ export function ConfirmEmailPage() {
             id={codeId}
             inputMode="numeric"
             autoComplete="one-time-code"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(codeId, { error: !!errors.code })}
             {...register("code")}
           />
@@ -67,7 +66,7 @@ export function ConfirmEmailPage() {
         <button
           type="submit"
           disabled={confirmEmail.isPending}
-          className={button.primary}
+          className="btn-primary"
         >
           Confirm email
         </button>
@@ -75,7 +74,7 @@ export function ConfirmEmailPage() {
           type="button"
           disabled={resendCode.isPending}
           onClick={() => resendCode.mutate(email)}
-          className={button.secondary}
+          className="btn-secondary"
         >
           Send a new code
         </button>

@@ -15,7 +15,6 @@ import { AnalyzeLink } from "../ui/AnalyzeLink.tsx";
 import { InstallExtensionLink } from "../ui/InstallExtensionLink.tsx";
 import { PageTitle } from "../ui/PageTitle.tsx";
 import { StateCard } from "../ui/StateCard.tsx";
-import { button } from "../ui/styles.ts";
 
 const filters: { value: StatusFilter; label: string }[] = [
   { value: "active", label: "Active" },
@@ -65,7 +64,7 @@ export function ContractsPage() {
           its score, payout and status.
         </p>
         <div className="mt-2 flex flex-wrap gap-2.5">
-          <Link to="/analyze" className={button.primary}>
+          <Link to="/analyze" className="btn-primary">
             Analyze an offer
           </Link>
           <InstallExtensionLink />

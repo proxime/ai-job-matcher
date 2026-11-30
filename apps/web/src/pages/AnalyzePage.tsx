@@ -1,6 +1,5 @@
 import { ApiError, offerLink, type AnalyzeFormValues } from "@jm/shared";
 import { useMutation } from "@tanstack/react-query";
-import clsx from "clsx";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { AnalyzeForm } from "../features/analyze/AnalyzeForm.tsx";
@@ -13,7 +12,6 @@ import { useProfile } from "../features/profile/queries.ts";
 import { InstallExtensionLink } from "../ui/InstallExtensionLink.tsx";
 import { PageTitle } from "../ui/PageTitle.tsx";
 import { StateCard } from "../ui/StateCard.tsx";
-import { button, glow } from "../ui/styles.ts";
 
 const linkSteps = [
   "Fetching the page",
@@ -85,7 +83,7 @@ export function AnalyzePage() {
           <button
             type="button"
             onClick={() => analyze.reset()}
-            className={clsx(button.secondary, "mt-2 self-start")}
+            className="btn-secondary mt-2 self-start"
           >
             Back to the form
           </button>
@@ -104,7 +102,7 @@ export function AnalyzePage() {
           <button
             type="button"
             onClick={() => analyze.reset()}
-            className={clsx(button.secondary, "mt-2 self-start")}
+            className="btn-secondary mt-2 self-start"
           >
             Back to the form
           </button>
@@ -122,7 +120,7 @@ export function AnalyzePage() {
           <button
             type="button"
             onClick={() => analyze.reset()}
-            className={clsx(button.primary, "mt-2 self-start")}
+            className="btn-primary mt-2 self-start"
           >
             Try again
           </button>
@@ -147,7 +145,7 @@ export function AnalyzePage() {
               analyze.reset();
               setValues({ ...values, mode: "text" });
             }}
-            className={button.secondary}
+            className="btn-secondary"
           >
             Paste the text instead
           </button>
@@ -175,14 +173,14 @@ export function AnalyzePage() {
               analyze.reset();
               setValues({ ...emptyValues, mode: values.mode });
             }}
-            className={button.primary}
+            className="btn-primary"
           >
             Try another offer
           </button>
           <button
             type="button"
             onClick={analyzeAnyway}
-            className={button.secondary}
+            className="btn-secondary"
           >
             Analyze anyway
           </button>
@@ -248,10 +246,7 @@ export function AnalyzePage() {
       </section>
 
       <aside
-        className={clsx(
-          glow.teal,
-          "flex w-full flex-col gap-3.5 p-6.5 lg:w-85 lg:shrink-0",
-        )}
+        className="glow-teal flex w-full flex-col gap-3.5 p-6.5 lg:w-85 lg:shrink-0"
       >
         <h2 className="font-display text-[26px]">Faster: one click</h2>
         <p className="leading-[1.55] text-jc-text-body">

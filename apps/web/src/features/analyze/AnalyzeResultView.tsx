@@ -1,7 +1,6 @@
 import type { Profile } from "@jm/shared";
 import { useState } from "react";
 import { formatDate } from "../../lib/format.ts";
-import { button } from "../../ui/styles.ts";
 import { AnalysisBody } from "../contracts/AnalysisBody.tsx";
 import { FactsGrid } from "../contracts/FactsGrid.tsx";
 import { ObjectiveList } from "../contracts/ObjectiveList.tsx";
@@ -35,7 +34,7 @@ export function AnalyzeResultView({
             type="button"
             disabled={saving}
             onClick={() => onAccept(objectives)}
-            className={button.primary}
+            className="btn-primary"
           >
             Accept contract
           </button>
@@ -43,7 +42,7 @@ export function AnalyzeResultView({
             type="button"
             disabled={saving}
             onClick={onPass}
-            className={button.secondary}
+            className="btn-secondary"
           >
             Pass
           </button>

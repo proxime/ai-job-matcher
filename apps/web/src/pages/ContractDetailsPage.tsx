@@ -18,7 +18,6 @@ import type {
 } from "../features/contracts/types.ts";
 import { useProfile } from "../features/profile/queries.ts";
 import { formatContractNumber, formatDate } from "../lib/format.ts";
-import { input } from "../ui/styles.ts";
 import { NotFoundPage } from "./NotFoundPage.tsx";
 
 export function ContractDetailsPage() {
@@ -76,7 +75,7 @@ export function ContractDetailsPage() {
               onChange={(event) =>
                 patch({ status: event.target.value as OfferStatus })
               }
-              className={input.onSurface}
+              className="input-on-surface"
             >
               {statusOrder.map((status) => (
                 <option key={status} value={status}>
@@ -97,7 +96,7 @@ export function ContractDetailsPage() {
               onChange={(event) =>
                 patch({ appliedAt: event.target.value || null })
               }
-              className={input.onSurface}
+              className="input-on-surface"
             />
           </div>
 

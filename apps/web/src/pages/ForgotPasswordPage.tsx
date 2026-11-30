@@ -10,7 +10,6 @@ import {
 } from "../features/auth/queries.ts";
 import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
-import { button, input } from "../ui/styles.ts";
 
 const backToSignIn = <Link to="/sign-in">Back to sign in</Link>;
 
@@ -57,7 +56,7 @@ function RequestCodeForm({ onCodeSent }: RequestCodeFormProps) {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(emailId, { error: !!errors.email })}
             {...register("email")}
           />
@@ -66,7 +65,7 @@ function RequestCodeForm({ onCodeSent }: RequestCodeFormProps) {
         <button
           type="submit"
           disabled={requestPasswordReset.isPending}
-          className={button.primary}
+          className="btn-primary"
         >
           Send the code
         </button>
@@ -109,7 +108,7 @@ function NewPasswordForm({ email }: { email: string }) {
             id={codeId}
             inputMode="numeric"
             autoComplete="one-time-code"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(codeId, { error: !!errors.code })}
             {...register("code")}
           />
@@ -125,7 +124,7 @@ function NewPasswordForm({ email }: { email: string }) {
             id={passwordId}
             type="password"
             autoComplete="new-password"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(passwordId, {
               hint: true,
               error: !!errors.password,
@@ -137,7 +136,7 @@ function NewPasswordForm({ email }: { email: string }) {
         <button
           type="submit"
           disabled={setNewPassword.isPending}
-          className={button.primary}
+          className="btn-primary"
         >
           Change password
         </button>

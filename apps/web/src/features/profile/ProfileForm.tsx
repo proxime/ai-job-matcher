@@ -5,12 +5,10 @@ import {
   skillLevelNames,
   type ContractType,
 } from "@jm/shared";
-import clsx from "clsx";
 import { useId } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Field } from "../../ui/Field.tsx";
 import { fieldAria } from "../../ui/field-aria.ts";
-import { button, input } from "../../ui/styles.ts";
 import { LevelListField } from "./LevelListField.tsx";
 
 const contractTypes: {
@@ -92,7 +90,7 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
       >
         <input
           id={headlineId}
-          className={input.onSurface}
+          className="input-on-surface"
           {...fieldAria(headlineId, { error: !!errors.headline })}
           {...register("headline")}
         />
@@ -107,7 +105,7 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
           <input
             id={yearsId}
             type="number"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(yearsId, { error: !!errors.yearsOfExperience })}
             {...register("yearsOfExperience", { valueAsNumber: true })}
           />
@@ -188,7 +186,7 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
                     <input
                       id={minimumId}
                       type="number"
-                      className={input.onSurface}
+                      className="input-on-surface"
                       {...fieldAria(minimumId, { error: !!minimumError })}
                       {...register(minimumField, {
                         setValueAs: toOptionalNumber,
@@ -212,7 +210,7 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
       <button
         type="submit"
         disabled={saving}
-        className={clsx(button.primary, "self-start")}
+        className="btn-primary self-start"
       >
         Save and continue
       </button>

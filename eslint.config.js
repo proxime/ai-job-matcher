@@ -9,6 +9,8 @@ export default defineConfig([
   globalIgnores([
     "**/dist",
     "**/cdk.out",
+    "**/.output",
+    "**/.wxt",
     "temp",
     "apps/web/src/lib/api-schema.ts",
   ]),
@@ -27,7 +29,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}"],
+    files: ["apps/web/**/*.{ts,tsx}", "apps/extension/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     languageOptions: { globals: globals.browser },
   },

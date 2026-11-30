@@ -1,11 +1,9 @@
-import clsx from "clsx";
 import { useNavigate } from "react-router";
 import { AccountCard } from "../features/auth/AccountCard.tsx";
 import { ProfileForm } from "../features/profile/ProfileForm.tsx";
 import { useProfile, useSaveProfile } from "../features/profile/queries.ts";
 import { InstallExtensionLink } from "../ui/InstallExtensionLink.tsx";
 import { PageTitle } from "../ui/PageTitle.tsx";
-import { glow } from "../ui/styles.ts";
 
 export function ProfilePage() {
   const profile = useProfile();
@@ -48,14 +46,14 @@ export function ProfilePage() {
       </section>
 
       <aside className="flex w-full flex-col gap-5 lg:w-85 lg:shrink-0">
-        <div className={clsx(glow.amber, "p-6.5")}>
+        <div className="glow-amber p-6.5">
           <h2 className="font-display text-2xl">Why we ask</h2>
           <p className="mt-2.5 leading-[1.55] text-jc-text-body">
             Your skills, years and minimum rate decide the match score and the
             payout check on every contract.
           </p>
         </div>
-        <div className={clsx(glow.teal, "flex flex-col gap-3 p-6.5")}>
+        <div className="glow-teal flex flex-col gap-3 p-6.5">
           <h2 className="font-display text-2xl">Step 2: the extension</h2>
           <p className="leading-[1.55] text-jc-text-body">
             Analyze offers in one click, right on the job board.

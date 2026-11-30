@@ -8,7 +8,6 @@ import { confirmEmailPath } from "../features/auth/paths.ts";
 import { useSignUp } from "../features/auth/queries.ts";
 import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
-import { button, input } from "../ui/styles.ts";
 
 export function SignUpPage() {
   const {
@@ -46,7 +45,7 @@ export function SignUpPage() {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(emailId, { error: !!errors.email })}
             {...register("email")}
           />
@@ -62,7 +61,7 @@ export function SignUpPage() {
             id={passwordId}
             type="password"
             autoComplete="new-password"
-            className={input.onSurface}
+            className="input-on-surface"
             {...fieldAria(passwordId, {
               hint: true,
               error: !!errors.password,
@@ -74,7 +73,7 @@ export function SignUpPage() {
         <button
           type="submit"
           disabled={signUp.isPending}
-          className={button.primary}
+          className="btn-primary"
         >
           Create account
         </button>
