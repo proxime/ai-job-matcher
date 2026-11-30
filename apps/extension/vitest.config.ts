@@ -6,6 +6,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
-    env: { WXT_APP_URL: "https://app.test" },
+    env: {
+      WXT_APP_URL: "https://app.test",
+      WXT_API_URL: "https://api.test",
+    },
   },
 });

@@ -15,7 +15,7 @@ interface WidgetProps extends WidgetActions {
   state: WidgetState;
 }
 
-export function Widget({ state, onSignIn, onAnalyze, onClose }: WidgetProps) {
+export function Widget({ state, onClose, ...actions }: WidgetProps) {
   return (
     <main className="flex flex-1 flex-col gap-4 p-5">
       <div className="flex items-center justify-between">
@@ -32,14 +32,14 @@ export function Widget({ state, onSignIn, onAnalyze, onClose }: WidgetProps) {
           ×
         </button>
       </div>
-      <WidgetBody state={state} onSignIn={onSignIn} onAnalyze={onAnalyze} />
+      <WidgetBody state={state} {...actions} />
     </main>
   );
 }
 
 type WidgetBodyProps = Omit<WidgetProps, "onClose">;
 
-function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
+function WidgetBody({ state, onSignIn, onAnalyze, onRetry }: WidgetBodyProps) {
   switch (state.name) {
     case "signed-out":
       return (
@@ -62,6 +62,13 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
         </>
       );
 
+    case "loading":
+      return (
+        <p role="status" className="text-jc-text-muted">
+          Checking this page…
+        </p>
+      );
+
     case "offer-detected":
       return (
         <>
@@ -70,11 +77,7 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
           </p>
           <OfferSummary offer={state.offer} />
           <Actions>
-            <button
-              type="button"
-              onClick={onAnalyze}
-              className="btn-primary"
-            >
+            <button type="button" onClick={onAnalyze} className="btn-primary">
               Analyze this offer
             </button>
           </Actions>
@@ -92,11 +95,7 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
             Only this page's text is sent, and only when you click.
           </p>
           <Actions>
-            <button
-              type="button"
-              onClick={onAnalyze}
-              className="btn-primary"
-            >
+            <button type="button" onClick={onAnalyze} className="btn-primary">
               Analyze this page
             </button>
           </Actions>
@@ -111,7 +110,9 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
         <>
           <Badge className="border-jc-teal text-jc-teal">✓</Badge>
           <Message title="Briefing ready">
-            {state.offer.company} · {state.offer.title}
+            {[state.offer.company, state.offer.title]
+              .filter(Boolean)
+              .join(" · ") || "Your briefing is waiting in the app."}
           </Message>
           <Actions>
             <a
@@ -144,11 +145,7 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
             >
               Open in the app ↗
             </a>
-            <button
-              type="button"
-              onClick={onAnalyze}
-              className="btn-secondary"
-            >
+            <button type="button" onClick={onAnalyze} className="btn-secondary">
               Analyze again
             </button>
           </Actions>
@@ -172,6 +169,28 @@ function WidgetBody({ state, onSignIn, onAnalyze }: WidgetBodyProps) {
             >
               Paste the text in the app
             </a>
+          </Actions>
+        </>
+      );
+
+    case "problem":
+      return (
+        <>
+          <Message title={state.title}>{state.message}</Message>
+          <Actions>
+            {state.link && (
+              <a
+                href={appLink(state.link.appPath)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary"
+              >
+                {state.link.label}
+              </a>
+            )}
+            <button type="button" onClick={onRetry} className="btn-secondary">
+              Try again
+            </button>
           </Actions>
         </>
       );
@@ -214,9 +233,9 @@ function OfferSummary({ offer }: { offer: DetectedOffer }) {
   return (
     <>
       <div>
-        <p className="text-jc-text-muted">{offer.company}</p>
+        {offer.company && <p className="text-jc-text-muted">{offer.company}</p>}
         <h1 className="mt-1 font-display text-[26px] leading-[1.1]">
-          {offer.title}
+          {offer.title ?? "A job offer on this page"}
         </h1>
       </div>
       {facts.length > 0 && (
@@ -236,6 +255,7 @@ function OfferSummary({ offer }: { offer: DetectedOffer }) {
 function Analyzing({ offer }: { offer?: DetectedOffer }) {
   const [activeStep, setActiveStep] = useState(0);
   const lastStep = analysisSteps.length - 1;
+  const caption = [offer?.company, offer?.title].filter(Boolean).join(" · ");
 
   useEffect(() => {
     const timer = setInterval(
@@ -280,10 +300,8 @@ function Analyzing({ offer }: { offer?: DetectedOffer }) {
           ))}
         </ol>
       </div>
-      {offer && (
-        <p className="mt-auto text-[15px] text-jc-text-muted">
-          {offer.company} · {offer.title}
-        </p>
+      {caption && (
+        <p className="mt-auto text-[15px] text-jc-text-muted">{caption}</p>
       )}
     </>
   );

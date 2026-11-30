@@ -1,9 +1,18 @@
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { CLOSE_WIDGET, type CloseWidgetMessage } from "../messages.ts";
+import {
+  CLOSE_WIDGET,
+  READ_PAGE,
+  TOGGLE_WIDGET,
+  type ReadPageMessage,
+  type ToggleWidgetMessage,
+  type WidgetMessage,
+} from "../messages.ts";
 import { acceptSession } from "../session.ts";
 
-async function toggleWidget(tabId: number) {
+const topFrame = { frameId: 0 };
+
+async function openWidget(tabId: number) {
   try {
     await browser.scripting.executeScript({
       target: { tabId },
@@ -11,6 +20,24 @@ async function toggleWidget(tabId: number) {
     });
   } catch (error) {
     console.warn("Job Coast can't open on this page.", error);
+  }
+}
+
+async function toggleWidget(tabId: number) {
+  const request: ToggleWidgetMessage = { type: TOGGLE_WIDGET };
+  try {
+    await browser.tabs.sendMessage(tabId, request, topFrame);
+  } catch {
+    await openWidget(tabId);
+  }
+}
+
+async function readPageOf(tabId: number) {
+  const request: ReadPageMessage = { type: READ_PAGE };
+  try {
+    return await browser.tabs.sendMessage(tabId, request, topFrame);
+  } catch {
+    return undefined;
   }
 }
 
@@ -22,9 +49,18 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onMessage.addListener(
-    (message: CloseWidgetMessage, sender) => {
-      if (message.type === CLOSE_WIDGET && sender.tab?.id !== undefined) {
-        void toggleWidget(sender.tab.id);
+    (message: WidgetMessage, sender, sendResponse) => {
+      const tabId = sender.tab?.id;
+      if (tabId === undefined) {
+        return;
+      }
+      if (message.type === CLOSE_WIDGET) {
+        void toggleWidget(tabId);
+        return;
+      }
+      if (message.type === READ_PAGE) {
+        void readPageOf(tabId).then(sendResponse);
+        return true;
       }
     },
   );

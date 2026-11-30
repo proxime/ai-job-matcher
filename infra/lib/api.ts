@@ -45,11 +45,13 @@ export class Api extends Construct {
       environment: {
         PROFILES_TABLE: props.tables.profiles.tableName,
         OFFERS_TABLE: props.tables.offers.tableName,
+        DRAFTS_TABLE: props.tables.drafts.tableName,
       },
     });
 
     props.tables.profiles.grantReadWriteData(handler);
     props.tables.offers.grantReadWriteData(handler);
+    props.tables.drafts.grantReadData(handler);
 
     const analyzeHandler = new nodejs.NodejsFunction(this, "AnalyzeHandler", {
       ...sharedFunctionProps,
@@ -58,12 +60,14 @@ export class Api extends Construct {
       environment: {
         PROFILES_TABLE: props.tables.profiles.tableName,
         USAGE_TABLE: props.tables.usage.tableName,
+        DRAFTS_TABLE: props.tables.drafts.tableName,
         ANALYSIS_MODEL_ID: analysisInferenceProfile,
       },
     });
 
     props.tables.profiles.grantReadData(analyzeHandler);
     props.tables.usage.grant(analyzeHandler, "dynamodb:UpdateItem");
+    props.tables.drafts.grant(analyzeHandler, "dynamodb:PutItem");
 
     analyzeHandler.addToRolePolicy(
       new iam.PolicyStatement({

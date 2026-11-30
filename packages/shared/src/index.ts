@@ -10,6 +10,14 @@ export {
 } from "./analyze-form.ts";
 export { ApiError, ApiErrorBody, ApiErrorCode } from "./api-error.ts";
 export {
+  composeOfferText,
+  describeJobPosting,
+  findJobPosting,
+  summarizeJobPosting,
+  tidyText,
+  type JobPosting,
+} from "./job-posting.ts";
+export {
   EXTENSION_ID,
   ExtensionSession,
   ExtensionSessionReply,
@@ -195,14 +203,31 @@ export const AnalyzeRequest = z.discriminatedUnion("source", [
     url: offerUrl,
     force: z.boolean().optional(),
   }),
+  z.object({
+    source: z.literal("extension"),
+    url: offerUrl,
+    text: z.string().trim().min(1).max(MAX_OFFER_TEXT_LENGTH),
+    force: z.boolean().optional(),
+  }),
 ]);
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequest>;
 
 export const AnalyzeResult = z.discriminatedUnion("isJobOffer", [
   z.object({ isJobOffer: z.literal(false) }),
-  z.object({ isJobOffer: z.literal(true), draft: OfferDraft }),
+  z.object({
+    isJobOffer: z.literal(true),
+    draft: OfferDraft,
+    draftId: z.string().optional(),
+  }),
 ]);
 export type AnalyzeResult = z.infer<typeof AnalyzeResult>;
+
+export const AnalyzedPage = z.object({
+  analyzedAt: z.iso.datetime(),
+  draftId: z.string().optional(),
+  contract: Offer.pick({ id: true, number: true, status: true }).optional(),
+});
+export type AnalyzedPage = z.infer<typeof AnalyzedPage>;
 
 export const PayPeriod = z.enum(["hour", "day", "week", "month", "year"]);
 export type PayPeriod = z.infer<typeof PayPeriod>;
@@ -220,6 +245,9 @@ export const PayRange = z.object({
 });
 export type PayRange = z.infer<typeof PayRange>;
 
+export const WorkMode = z.enum(["remote", "hybrid", "on-site"]);
+export type WorkMode = z.infer<typeof WorkMode>;
+
 export const ModelAnalysis = z.object({
   isJobOffer: z
     .boolean()
@@ -233,7 +261,14 @@ export const ModelAnalysis = z.object({
   workMode: z
     .string()
     .nullable()
-    .describe("Remote, Hybrid or On-site, with the city if given, or null."),
+    .describe(
+      "Every work mode the offer allows (Remote, Hybrid, On-site), with the city if given, or null.",
+    ),
+  workModes: z
+    .array(WorkMode)
+    .describe(
+      "Every work mode the offer allows. Empty when the offer does not say.",
+    ),
   pay: z
     .array(PayRange)
     .describe(

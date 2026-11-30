@@ -76,8 +76,8 @@ test("daily usage is counted per user and day and expires on its own", () => {
   });
 });
 
-test("all three tables survive stack deletion", () => {
-  template.resourceCountIs("AWS::DynamoDB::GlobalTable", 3);
+test("all four tables survive stack deletion", () => {
+  template.resourceCountIs("AWS::DynamoDB::GlobalTable", 4);
   template.allResources("AWS::DynamoDB::GlobalTable", {
     DeletionPolicy: "Retain",
   });
@@ -103,6 +103,21 @@ test("the API function knows both tables and may read and write them", () => {
       ]),
     },
   });
+});
+
+test("analyzed drafts are kept per user and expire on their own", () => {
+  const draftTables = Object.values(
+    template.findResources("AWS::DynamoDB::GlobalTable"),
+  ).filter(
+    (table) =>
+      JSON.stringify(table.Properties.KeySchema) ===
+        JSON.stringify([
+          { AttributeName: "userId", KeyType: "HASH" },
+          { AttributeName: "id", KeyType: "RANGE" },
+        ]) && table.Properties.TimeToLiveSpecification?.Enabled === true,
+  );
+
+  expect(draftTables).toHaveLength(1);
 });
 
 test("only the analyze function may call the model, and only Haiku 4.5", () => {

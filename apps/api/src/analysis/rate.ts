@@ -10,8 +10,20 @@ const hoursIn: Record<PayPeriod, number> = {
   hour: 1,
   day: 8,
   week: 40,
-  month: 168,
-  year: 2016,
+  month: 160,
+  year: 1920,
+};
+
+const minimumUnit: Record<
+  ContractType,
+  { hours: number; unit: string; contractName: string }
+> = {
+  B2B: { hours: hoursIn.hour, unit: "PLN/h", contractName: "B2B" },
+  UoP: {
+    hours: hoursIn.month,
+    unit: "PLN/month",
+    contractName: "an employment contract",
+  },
 };
 
 const bestFirst: RateVsMinimum[] = ["above", "within", "below"];
@@ -26,6 +38,12 @@ export interface RateComparison {
   rateContract?: ContractType;
 }
 
+interface ComparedPay {
+  rateVsMinimum: RateVsMinimum;
+  rateContract: ContractType;
+  highestPlnPerHour: number;
+}
+
 function contractOf(pay: PayRange, accepted: ContractType[]): ContractType {
   if (pay.contract !== "unknown") {
     return pay.contract;
@@ -33,38 +51,41 @@ function contractOf(pay: PayRange, accepted: ContractType[]): ContractType {
   return accepted.length === 1 ? accepted[0] : "B2B";
 }
 
-function minimumPlnPerHour(profile: Profile, contract: ContractType) {
-  if (contract === "B2B") {
-    return profile.minRatePlnPerHour;
-  }
-  return profile.minSalaryPlnPerMonth === undefined
-    ? undefined
-    : profile.minSalaryPlnPerMonth / hoursIn.month;
+function minimumOf(profile: Profile, contract: ContractType) {
+  return contract === "B2B"
+    ? profile.minRatePlnPerHour
+    : profile.minSalaryPlnPerMonth;
 }
 
 function compare(
   { pay, plnPerCurrencyUnit }: PayWithRate,
-  minimum: number | undefined,
-): RateVsMinimum | undefined {
+  rateContract: ContractType,
+  profile: Profile,
+): ComparedPay | undefined {
+  const minimum = minimumOf(profile, rateContract);
   if (!plnPerCurrencyUnit || minimum === undefined) {
     return undefined;
   }
 
+  const minimumPlnPerHour = minimum / minimumUnit[rateContract].hours;
   const toPlnPerHour = (amount: number) =>
     (amount * plnPerCurrencyUnit) / hoursIn[pay.period];
   const lowest = toPlnPerHour(Math.min(pay.min, pay.max));
   const highest = toPlnPerHour(Math.max(pay.min, pay.max));
 
-  if (lowest >= minimum) {
-    return "above";
-  }
-  return highest < minimum ? "below" : "within";
+  const rateVsMinimum =
+    lowest >= minimumPlnPerHour
+      ? "above"
+      : highest < minimumPlnPerHour
+        ? "below"
+        : "within";
+  return { rateVsMinimum, rateContract, highestPlnPerHour: highest };
 }
 
-export function compareRateWithMinimum(
+function bestComparison(
   pays: PayWithRate[],
   profile: Profile,
-): RateComparison {
+): ComparedPay | undefined {
   const accepted = profile.preferences.contract;
 
   const comparisons = pays.flatMap((entry) => {
@@ -72,11 +93,7 @@ export function compareRateWithMinimum(
     if (!accepted.includes(rateContract)) {
       return [];
     }
-    const rateVsMinimum = compare(
-      entry,
-      minimumPlnPerHour(profile, rateContract),
-    );
-    return rateVsMinimum ? [{ rateVsMinimum, rateContract }] : [];
+    return compare(entry, rateContract, profile) ?? [];
   });
 
   for (const outcome of bestFirst) {
@@ -87,5 +104,35 @@ export function compareRateWithMinimum(
       return match;
     }
   }
-  return { rateVsMinimum: "unknown" };
+  return undefined;
+}
+
+export function compareRateWithMinimum(
+  pays: PayWithRate[],
+  profile: Profile,
+): RateComparison {
+  const best = bestComparison(pays, profile);
+
+  return best
+    ? { rateVsMinimum: best.rateVsMinimum, rateContract: best.rateContract }
+    : { rateVsMinimum: "unknown" };
+}
+
+const withThousands = (amount: number) =>
+  Math.round(amount).toLocaleString("en-US").replaceAll(",", " ");
+
+export function describePayBelowMinimum(
+  pays: PayWithRate[],
+  profile: Profile,
+): string | undefined {
+  const best = bestComparison(pays, profile);
+  const minimum = best && minimumOf(profile, best.rateContract);
+  if (best?.rateVsMinimum !== "below" || minimum === undefined) {
+    return undefined;
+  }
+
+  const { hours, unit, contractName } = minimumUnit[best.rateContract];
+  const highest = withThousands(best.highestPlnPerHour * hours);
+
+  return `The pay reaches about ${highest} ${unit} on ${contractName}, below your minimum of ${withThousands(minimum)} ${unit}.`;
 }

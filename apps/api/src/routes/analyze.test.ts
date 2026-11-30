@@ -27,6 +27,7 @@ const modelAnswer: ModelAnalysis = {
   title: "Senior Front-end Engineer",
   rate: "150–180 PLN/h",
   workMode: "Remote",
+  workModes: ["remote"],
   pay: [
     { contract: "B2B", min: 150, max: 180, period: "hour", currency: "PLN" },
   ],
@@ -46,6 +47,7 @@ const notAnOffer: ModelAnalysis = {
   title: "",
   rate: null,
   workMode: null,
+  workModes: [],
   pay: [],
   score: 0,
   recommendation: "skip",
@@ -176,6 +178,100 @@ describe("POST /analyze", () => {
       },
     });
     expect(fetchMock.mock.calls[0][0]).toContain("/EUR/");
+  });
+
+  it("writes the pay risk itself and keeps the recommendation when pay is below the minimum", async () => {
+    bedrock.on(ConverseCommand).resolves(
+      answerWith(
+        JSON.stringify({
+          ...modelAnswer,
+          recommendation: "apply",
+          gaps: ["No BPMN experience"],
+          pay: [
+            {
+              contract: "B2B",
+              min: 10000,
+              max: 17000,
+              period: "month",
+              currency: "PLN",
+            },
+          ],
+        }),
+      ),
+    );
+
+    const response = await analyze({ source: "paste", text: offerText });
+
+    expect(await response.json()).toMatchObject({
+      draft: {
+        analysis: {
+          recommendation: "apply",
+          rateVsMinimum: "below",
+          gaps: [
+            "The pay reaches about 106 PLN/h on B2B, below your minimum of 130 PLN/h.",
+            "No BPMN experience",
+          ],
+        },
+      },
+    });
+  });
+
+  it("recommends skipping an office job for a candidate who wants remote only", async () => {
+    bedrock.on(ConverseCommand).resolves(
+      answerWith(
+        JSON.stringify({
+          ...modelAnswer,
+          recommendation: "quick-shot",
+          workMode: "Hybrid, Gdańsk",
+          workModes: ["hybrid"],
+          gaps: [],
+        }),
+      ),
+    );
+
+    const response = await analyze({ source: "paste", text: offerText });
+
+    expect(await response.json()).toMatchObject({
+      draft: {
+        workMode: "Hybrid, Gdańsk",
+        analysis: {
+          recommendation: "skip",
+          gaps: [
+            "You want remote work only, and this offer requires an office: Hybrid, Gdańsk.",
+          ],
+        },
+      },
+    });
+  });
+
+  it("keeps the recommendation when remote work is one of the offered modes", async () => {
+    bedrock.on(ConverseCommand).resolves(
+      answerWith(
+        JSON.stringify({
+          ...modelAnswer,
+          workMode: "Remote, Hybrid or On-site in Gdańsk",
+          workModes: ["remote", "hybrid", "on-site"],
+          gaps: [],
+        }),
+      ),
+    );
+
+    const response = await analyze({ source: "paste", text: offerText });
+
+    expect(await response.json()).toMatchObject({
+      draft: { analysis: { recommendation: "apply", gaps: [] } },
+    });
+  });
+
+  it("keeps the minimum pay and the remote-only preference away from the model", async () => {
+    await analyze({ source: "paste", text: offerText });
+    const input = bedrock.commandCalls(ConverseCommand)[0].args[0].input;
+    const message = input.messages?.[0].content?.[0].text;
+
+    expect(message).toContain(sampleProfile.headline);
+    expect(message).not.toContain("minRatePlnPerHour");
+    expect(message).not.toContain("remoteOnly");
+    expect(message).not.toContain("130");
   });
 
   it("leaves the pay comparison unknown when the rate can't be fetched", async () => {

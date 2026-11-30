@@ -9,6 +9,7 @@ import { ConfirmEmailPage } from "../pages/ConfirmEmailPage.tsx";
 import { ConnectExtensionPage } from "../pages/ConnectExtensionPage.tsx";
 import { ContractDetailsPage } from "../pages/ContractDetailsPage.tsx";
 import { ContractsPage } from "../pages/ContractsPage.tsx";
+import { DraftPage } from "../pages/DraftPage.tsx";
 import { ExtensionPage } from "../pages/ExtensionPage.tsx";
 import { ForgotPasswordPage } from "../pages/ForgotPasswordPage.tsx";
 import { NotFoundPage } from "../pages/NotFoundPage.tsx";
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
               { path: "contracts", Component: ContractsPage },
               { path: "contracts/:contractId", Component: ContractDetailsPage },
               { path: "analyze", Component: AnalyzePage },
+              { path: "analyze/drafts/:draftId", Component: DraftPage },
             ],
           },
           { path: "profile", Component: ProfilePage },

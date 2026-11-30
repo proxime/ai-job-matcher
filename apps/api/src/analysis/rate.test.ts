@@ -1,7 +1,7 @@
 import type { PayRange, Profile } from "@jm/shared";
 import { describe, expect, it } from "vitest";
 import { sampleProfile } from "../test-fixtures.ts";
-import { compareRateWithMinimum } from "./rate.ts";
+import { compareRateWithMinimum, describePayBelowMinimum } from "./rate.ts";
 
 const b2bOnly: Profile = {
   ...sampleProfile,
@@ -125,5 +125,42 @@ describe("compareRateWithMinimum", () => {
     expect(
       compareRateWithMinimum(inPln(pay("unknown", 150, 180)), both),
     ).toEqual({ rateVsMinimum: "above", rateContract: "B2B" });
+  });
+});
+
+describe("describePayBelowMinimum", () => {
+  it("says nothing when the pay reaches the minimum", () => {
+    expect(
+      describePayBelowMinimum(inPln(pay("B2B", 120, 140)), b2bOnly),
+    ).toBeUndefined();
+    expect(describePayBelowMinimum([], b2bOnly)).toBeUndefined();
+  });
+
+  it("puts monthly B2B pay next to the hourly minimum", () => {
+    expect(
+      describePayBelowMinimum(
+        inPln(pay("B2B", 10000, 17000, "month")),
+        b2bOnly,
+      ),
+    ).toBe(
+      "The pay reaches about 106 PLN/h on B2B, below your minimum of 130 PLN/h.",
+    );
+  });
+
+  it("puts hourly employment pay next to the monthly minimum", () => {
+    expect(
+      describePayBelowMinimum(inPln(pay("UoP", 60, 80)), uopOnly),
+    ).toBe(
+      "The pay reaches about 12 800 PLN/month on an employment contract, below your minimum of 16 000 PLN/month.",
+    );
+  });
+
+  it("says nothing when another accepted contract type pays enough", () => {
+    expect(
+      describePayBelowMinimum(
+        inPln(pay("B2B", 90, 100), pay("UoP", 17000, 19000, "month")),
+        both,
+      ),
+    ).toBeUndefined();
   });
 });

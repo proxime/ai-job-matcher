@@ -1,8 +1,8 @@
 import type { OfferStatus } from "@jm/shared";
 
 export interface DetectedOffer {
-  company: string;
-  title: string;
+  company?: string;
+  title?: string;
   rate?: string;
   workMode?: string;
 }
@@ -12,8 +12,14 @@ export interface SavedContract {
   status: OfferStatus;
 }
 
+export interface AppLinkTarget {
+  label: string;
+  appPath: string;
+}
+
 export type WidgetState =
   | { name: "signed-out" }
+  | { name: "loading" }
   | { name: "offer-detected"; offer: DetectedOffer }
   | { name: "unknown-page" }
   | { name: "analyzing"; offer?: DetectedOffer }
@@ -24,10 +30,12 @@ export type WidgetState =
       contract?: SavedContract;
       appPath: string;
     }
-  | { name: "not-an-offer" };
+  | { name: "not-an-offer" }
+  | { name: "problem"; title: string; message: string; link?: AppLinkTarget };
 
 export interface WidgetActions {
   onSignIn: () => void;
   onAnalyze: () => void;
+  onRetry: () => void;
   onClose: () => void;
 }

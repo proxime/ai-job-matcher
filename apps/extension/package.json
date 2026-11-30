@@ -12,9 +12,11 @@
   "dependencies": {
     "@jm/shared": "workspace:*",
     "@jm/tokens": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
     "clsx": "^2.1.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -9,10 +9,11 @@ const offer: DetectedOffer = {
 
 export const sampleStates: WidgetState[] = [
   { name: "signed-out" },
+  { name: "loading" },
   { name: "offer-detected", offer },
   { name: "unknown-page" },
   { name: "analyzing", offer },
-  { name: "ready", offer, appPath: "/analyze" },
+  { name: "ready", offer, appPath: "/analyze/drafts/sample-draft" },
   {
     name: "already-analyzed",
     analyzedAt: "2026-11-25T10:00:00.000Z",
@@ -20,4 +21,10 @@ export const sampleStates: WidgetState[] = [
     appPath: "/contracts/sample-contract",
   },
   { name: "not-an-offer" },
+  {
+    name: "problem",
+    title: "Complete your profile first",
+    message: "Every offer is compared with your profile.",
+    link: { label: "Open your profile ↗", appPath: "/profile" },
+  },
 ];

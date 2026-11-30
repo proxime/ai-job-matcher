@@ -7,6 +7,7 @@ import {
   isKnownToBlock,
   type PageProblem,
 } from "../analysis/fetch-page.ts";
+import { saveDraft } from "../db/drafts.ts";
 import { getProfile } from "../db/profiles.ts";
 import { claimAnalysis } from "../db/usage.ts";
 import {
@@ -20,7 +21,8 @@ import { getUserId } from "../user.ts";
 const analyzeRoute = createRoute({
   method: "post",
   path: "/",
-  summary: "Compare a job offer, pasted or behind a link, with the profile",
+  summary:
+    "Compare a job offer, pasted, behind a link or read by the extension, with the profile",
   request: {
     body: jsonContent(schemas.AnalyzeRequest, "The offer to analyze"),
   },
@@ -74,7 +76,7 @@ const pageProblems = {
 async function readOffer(
   request: AnalyzeRequest,
 ): Promise<OfferInput | PageProblem> {
-  if (request.source === "paste") {
+  if (request.source !== "url") {
     return request;
   }
 
@@ -112,7 +114,12 @@ export const analyze = createRouter().openapi(analyzeRoute, async (context) => {
   }
 
   const result = await analyzeOffer(profile, offer);
-  return result
-    ? context.json(result, 200)
-    : context.json(analysisFailed, 502);
+  if (!result) {
+    return context.json(analysisFailed, 502);
+  }
+  if (request.source === "extension" && result.isJobOffer) {
+    const draftId = await saveDraft(userId, request.url, result.draft);
+    return context.json({ ...result, draftId }, 200);
+  }
+  return context.json(result, 200);
 });

@@ -274,7 +274,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Compare a job offer, pasted or behind a link, with the profile */
+        /** Compare a job offer, pasted, behind a link or read by the extension, with the profile */
         post: {
             parameters: {
                 query?: never;
@@ -345,6 +345,109 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an analyzed offer that is waiting to be accepted */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The analyzed offer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OfferDraft"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyzed-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tell whether the user has already analyzed the offer on a page */
+        get: {
+            parameters: {
+                query: {
+                    url: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description When and how it was analyzed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnalyzedPage"];
+                    };
+                };
+                /** @description The request doesn't match the expected shape */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -533,6 +636,7 @@ export interface components {
                 /** Format: date-time */
                 createdAt: string;
             };
+            draftId?: string;
         };
         AnalyzeRequest: {
             /** @enum {string} */
@@ -547,6 +651,24 @@ export interface components {
             /** Format: uri */
             url: string;
             force?: boolean;
+        } | {
+            /** @enum {string} */
+            source: "extension";
+            /** Format: uri */
+            url: string;
+            text: string;
+            force?: boolean;
+        };
+        AnalyzedPage: {
+            /** Format: date-time */
+            analyzedAt: string;
+            draftId?: string;
+            contract?: {
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: "to-send" | "sent" | "contact" | "hr" | "task" | "tech" | "offer" | "rejected" | "no-reply";
+            };
         };
     };
     responses: never;

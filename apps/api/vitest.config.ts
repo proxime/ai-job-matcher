@@ -6,6 +6,7 @@ export default defineConfig({
       PROFILES_TABLE: "profiles-test",
       OFFERS_TABLE: "offers-test",
       USAGE_TABLE: "usage-test",
+      DRAFTS_TABLE: "drafts-test",
       ANALYSIS_MODEL_ID: "test-model",
     },
   },

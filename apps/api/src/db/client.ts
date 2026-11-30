@@ -6,7 +6,7 @@ export const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
 });
 
 export function tableName(
-  variable: "PROFILES_TABLE" | "OFFERS_TABLE" | "USAGE_TABLE",
+  variable: "PROFILES_TABLE" | "OFFERS_TABLE" | "USAGE_TABLE" | "DRAFTS_TABLE",
 ) {
   const name = process.env[variable];
   if (!name) {

@@ -14,6 +14,7 @@ export default defineConfig({
       "Analyzes the job offer you have open and saves it to your Job Coast contracts.",
     key: publicKey,
     permissions: ["activeTab", "scripting", "storage"],
+    host_permissions: [`${import.meta.env.WXT_API_URL}/*`],
     action: { default_title: "Analyze this page with Job Coast" },
     web_accessible_resources: [
       { resources: ["widget.html"], matches: ["<all_urls>"] },

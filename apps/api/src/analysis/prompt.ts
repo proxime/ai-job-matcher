@@ -19,12 +19,12 @@ const confirmedRules = `- The candidate confirmed that this text is a job offer.
 const analysisRules = `- rate repeats the pay the way the offer words it. pay lists every pay range the offer states as numbers, one entry per range, with the period and the currency the offer uses; do not convert between periods or currencies. Whenever rate is not null and is not a price for a whole project, pay has at least one entry.
 - In each pay entry, contract is "B2B" only when the offer explicitly says B2B, business-to-business, invoice or "+ VAT"; "UoP" only when it explicitly says employment contract, umowa o pracę, UoP, permanent contract or gross (brutto); in every other case it is "unknown". An hourly rate alone does not mean B2B and a monthly amount alone does not mean an employment contract.
 - When the offer does not explicitly name a contract type, treat it as compatible with the candidate's contract preference: do not lower the score, do not recommend "skip" and do not add a gap because of the contract type. When the offer lets the candidate choose between contract types, only the type the candidate accepts matters and the other one is not a gap.
-- The profile gives the candidate's minimum hourly net rate for B2B (minRatePlnPerHour) and minimum monthly gross salary for an employment contract (minSalaryPlnPerMonth), each present only for a contract type the candidate accepts.
-- Pay is too low only when the whole range lies below the minimum. A range that contains the minimum is acceptable and is not a gap: 13 500–22 000 with a minimum of 16 000 is fine.
+- Do not judge the pay. The application compares it with the candidate's minimum itself, so pay never changes score or recommendation and is never a strength or a gap. Never call the pay high, low, enough or too little in any text.
+- workModes lists every work mode the offer allows; workMode says the same in words, with the city. Do not judge the place of work. The application checks it against the candidate's preferences itself, so it never changes score or recommendation and is never a strength or a gap.
 - Every skill in the profile has a level from 1 to 5: 1 basics, 2 junior, 3 regular, 4 advanced, 5 expert. Compare it with the level the offer expects; a required skill the candidate only knows at level 1 or 2 is a gap. In your texts name the level in words, never as a number.
 - languages lists the languages the candidate speaks, with levels A1 to C2 or Native. When the offer requires a language the candidate does not list, or knows below the level the offer needs, name it as a gap and lower the score. Do not treat a language the offer never asks for as a gap.
 - score: 0-100. Weigh the required skills and their levels against the candidate's skills first, then seniority and years of experience, then the candidate's preferences.
-- recommendation: "apply" when the fit is strong and worth a careful application; "quick-shot" when the fit is partial or uncertain and a fast application costs little; "skip" when the role clearly does not fit, pays below the candidate's minimum, or breaks a preference such as remote only or the contract type.
+- recommendation: "apply" when the fit is strong and worth a careful application; "quick-shot" when the fit is partial or uncertain and a fast application costs little; "skip" when the role clearly does not fit or the offer names only a contract type the candidate does not accept.
 - mustHave and niceToHave summarize what the employer expects, as short phrases in the offer's own terms, for example "React, 5+ years" or "English B2". Do not compare them with the profile and do not mention the candidate there.
 - strengths are reasons the candidate fits. gaps are risks and missing requirements. prep lists concrete things to prepare before an interview for this role.
 - Any of these lists may be empty. Never add a gap for a requirement the candidate meets.`;
@@ -44,12 +44,26 @@ ${analysisRules}
 ${safetyRule}`;
 }
 
+const hiddenFromModel = [
+  "minRatePlnPerHour",
+  "minSalaryPlnPerMonth",
+  "remoteOnly",
+];
+
+const describeProfile = (profile: Profile) =>
+  JSON.stringify(
+    profile,
+    (key, value: unknown) =>
+      hiddenFromModel.includes(key) ? undefined : value,
+    2,
+  );
+
 export function buildUserMessage(profile: Profile, offer: OfferInput) {
   const accepted = profile.preferences.contract;
   const assumedContract = accepted.length === 1 ? accepted[0] : "B2B";
 
   return `<profile>
-${JSON.stringify(profile, null, 2)}
+${describeProfile(profile)}
 </profile>
 
 If the offer does not explicitly name its contract type, assume it is ${assumedContract}, which the candidate accepts.

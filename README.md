@@ -10,9 +10,9 @@ The project is built step by step. This page describes what exists today.
 - **Done:** the web interface and its hosting on AWS, sign-in with email and
   password, an API that stores each user's profile and contracts in DynamoDB,
   and the AI analysis of an offer given as a link or as pasted text.
-- **In progress:** the browser extension. Clicking its icon shows a card on the
-  page, and it signs in through the web app. It does not read pages yet; after
-  sign-in the card shows its screens on sample data.
+- **Done, being tested on live job boards:** the browser extension. Clicking
+  its icon shows a card on the page, it signs in through the web app, reads the
+  open page, has it analyzed and opens the result in the app.
 
 ## What you can do in the app
 
@@ -39,7 +39,7 @@ The project is built step by step. This page describes what exists today.
 | Amazon Cognito | User accounts; issues the tokens the API checks |
 | Amazon API Gateway | HTTP API that verifies the Cognito token on every route, with throttling and CORS limited to the web app |
 | AWS Lambda | Runs the API (one Hono app in two functions: a general one and one for the analysis with longer timeout and access to the model) |
-| Amazon DynamoDB | Stores profiles, contracts and the daily usage counters in on-demand tables |
+| Amazon DynamoDB | Stores profiles, contracts, analysis drafts from the extension and the daily usage counters in on-demand tables |
 | Amazon Bedrock | Runs Claude Haiku 4.5, which reads the offer and returns the analysis in a fixed JSON structure |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
@@ -112,14 +112,27 @@ hides it. `pnpm dev:extension` starts a browser with the extension loaded and
 reloads it on every change.
 
 Copy `apps/extension/.env.example` to `apps/extension/.env` and set
-`WXT_APP_URL` to the address of the web app the extension belongs to. The
-extension accepts a session only from that address.
+`WXT_APP_URL` to the address of the web app the extension belongs to and
+`WXT_API_URL` to the address of its API. The extension accepts a session only
+from that web app, and its manifest asks for access to that one API address,
+which is what lets it call the API from any page.
 
 Signing in: the card's "Sign in" button opens the web app in a small window.
 The app hands the extension a short-lived access token (never the refresh
 token) and the window closes. When the token expires, the card asks to sign in
 again and the same window reconnects it without typing anything, as long as
 the web app is still signed in.
+
+Analyzing: the extension has no standing access to websites. It reads a page
+only after you click its icon on that page, and sends the page's text only
+after you click "Analyze". It looks for the offer's structured data
+(`JobPosting`) and the main content of the page, the same way the API does for
+a link. The card never shows the result: the API stores the analysis as a
+draft for 14 days, and the card's button opens that draft in the app, where
+you can save it as a contract. Opening the card on the same address again
+shows that the page was already analyzed and links to the draft or to the
+saved contract. On job boards that switch offers without reloading the page,
+an open card checks the new address by itself a moment after it changes.
 
 ## Deploying
 
@@ -143,5 +156,4 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. Chrome extension that analyzes the offer open in the browser
-2. CI/CD with GitHub Actions and monitoring in CloudWatch
+1. CI/CD with GitHub Actions and monitoring in CloudWatch

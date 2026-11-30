@@ -12,6 +12,7 @@ function renderWidget(name: WidgetState["name"]) {
   const actions: WidgetActions = {
     onSignIn: vi.fn(),
     onAnalyze: vi.fn(),
+    onRetry: vi.fn(),
     onClose: vi.fn(),
   };
   render(<Widget state={stateNamed(name)} {...actions} />);
@@ -84,8 +85,30 @@ describe("Widget", () => {
 
     expect(
       screen.getByRole("link", { name: "Open the briefing ↗" }),
-    ).toHaveAttribute("href", "https://app.test/analyze");
+    ).toHaveAttribute("href", "https://app.test/analyze/drafts/sample-draft");
     expect(screen.queryByText(/%/)).toBeNull();
+  });
+
+  it("says it is checking the page while loading", () => {
+    renderWidget("loading");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Checking this page…");
+  });
+
+  it("explains a problem, links to the fix and lets the user retry", async () => {
+    const user = userEvent.setup();
+    const actions = renderWidget("problem");
+
+    expect(
+      screen.getByRole("heading", { name: "Complete your profile first" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Open your profile ↗" }),
+    ).toHaveAttribute("href", "https://app.test/profile");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(actions.onRetry).toHaveBeenCalledOnce();
   });
 
   it("links an already analyzed offer to the app and offers a new analysis", async () => {

@@ -19,10 +19,8 @@ export async function acceptSession(
     return false;
   }
 
-  const session: Session = {
-    accessToken: parsed.data.accessToken,
-    expiresAt: parsed.data.expiresAt,
-  };
+  const { accessToken, expiresAt } = parsed.data;
+  const session: Session = { accessToken, expiresAt };
   await browser.storage.session.set({ [SESSION_KEY]: session });
   return true;
 }

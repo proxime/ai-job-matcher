@@ -12,7 +12,8 @@ import {
 import { z } from "zod";
 import { getPlnRate } from "./exchange-rate.ts";
 import { buildSystemPrompt, buildUserMessage } from "./prompt.ts";
-import { compareRateWithMinimum } from "./rate.ts";
+import { compareRateWithMinimum, describePayBelowMinimum } from "./rate.ts";
+import { describeOfficeRequirement } from "./work-mode.ts";
 
 export interface OfferInput {
   source: OfferSource;
@@ -101,6 +102,16 @@ async function toResult(
     })),
   );
 
+  const officeRequired = describeOfficeRequirement(
+    analysis.workModes,
+    analysis.workMode,
+    profile,
+  );
+  const preferenceRisks = [
+    officeRequired,
+    describePayBelowMinimum(pays, profile),
+  ].filter((risk) => risk !== undefined);
+
   const draft = OfferDraft.safeParse({
     company: analysis.company || "Unknown company",
     title: analysis.title || "Unknown role",
@@ -112,11 +123,11 @@ async function toResult(
     createdAt: new Date().toISOString(),
     analysis: {
       score: Math.min(100, Math.max(0, Math.round(analysis.score))),
-      recommendation: analysis.recommendation,
+      recommendation: officeRequired ? "skip" : analysis.recommendation,
       ...compareRateWithMinimum(pays, profile),
       summary: analysis.summary,
       strengths: analysis.strengths,
-      gaps: analysis.gaps,
+      gaps: [...preferenceRisks, ...analysis.gaps],
       prep: analysis.prep.map((text) => ({ text, done: false })),
       mustHave: analysis.mustHave,
       niceToHave: analysis.niceToHave,

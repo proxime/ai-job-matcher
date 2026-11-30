@@ -12,6 +12,9 @@ export const listContracts = (): Promise<OfferSummary[]> =>
 export const getContract = (id: string): Promise<Offer> =>
   api.get("/offers/{id}", { params: { path: { id } } });
 
+export const getDraft = (id: string): Promise<OfferDraft> =>
+  api.get("/drafts/{id}", { params: { path: { id } } });
+
 export const createContract = (draft: OfferDraft): Promise<Offer> =>
   api.post("/offers", { body: draft });
 

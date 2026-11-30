@@ -5,6 +5,7 @@ import {
   createContract,
   deleteContract,
   getContract,
+  getDraft,
   listContracts,
   updateContract,
 } from "./api.ts";
@@ -24,6 +25,14 @@ export function useContract(id: string) {
   return useQuery({
     queryKey: contractKeys.detail(id),
     queryFn: () => getContract(id),
+    retry: false,
+  });
+}
+
+export function useDraft(id: string) {
+  return useQuery({
+    queryKey: ["drafts", id],
+    queryFn: () => getDraft(id),
     retry: false,
   });
 }
