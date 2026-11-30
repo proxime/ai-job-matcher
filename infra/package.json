@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "build": "cdk synth -q",
+    "lint": "eslint .",
     "watch": "tsc -w",
     "test": "jest",
     "cdk": "cdk"

@@ -99,6 +99,14 @@ The deployed web app does not use `.env`. Each stack writes a `config.json`
 next to the app with its own addresses, and the app reads it on start, so one
 build works in both environments.
 
+## Continuous integration
+
+Every push to `master` and every pull request runs
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions: it
+installs the dependencies from the lockfile, builds every package, checks that
+the generated API description and types are committed, lints and runs all the
+tests. The job needs no access to AWS.
+
 ## Trying the extension
 
 ```sh
@@ -156,4 +164,5 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. CI/CD with GitHub Actions and monitoring in CloudWatch
+1. Security headers in CloudFront, an alarm in CloudWatch and deployment from
+   GitHub Actions

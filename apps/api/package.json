@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/generate-openapi.ts && tsc",
+    "lint": "eslint .",
     "generate:openapi": "node scripts/generate-openapi.ts",
     "test": "vitest run"
   },
