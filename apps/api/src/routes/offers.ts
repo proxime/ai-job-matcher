@@ -20,8 +20,10 @@ import { getUserId } from "../user.ts";
 const listOffersRoute = createRoute({
   method: "get",
   path: "/",
-  summary: "List the user's contracts",
-  responses: { 200: jsonContent(z.array(schemas.Offer), "The contracts") },
+  summary: "List the user's contracts without the text of the job ads",
+  responses: {
+    200: jsonContent(z.array(schemas.OfferSummary), "The contracts"),
+  },
 });
 
 const createOfferRoute = createRoute({

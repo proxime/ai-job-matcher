@@ -27,7 +27,9 @@ const modelAnswer: ModelAnalysis = {
   title: "Senior Front-end Engineer",
   rate: "150–180 PLN/h",
   workMode: "Remote",
-  pay: { min: 150, max: 180, period: "hour", currency: "PLN" },
+  pay: [
+    { contract: "B2B", min: 150, max: 180, period: "hour", currency: "PLN" },
+  ],
   score: 91.4,
   recommendation: "apply",
   summary: "A strong match.",
@@ -44,7 +46,7 @@ const notAnOffer: ModelAnalysis = {
   title: "",
   rate: null,
   workMode: null,
-  pay: null,
+  pay: [],
   score: 0,
   recommendation: "skip",
   summary: "",
@@ -124,6 +126,7 @@ describe("POST /analyze", () => {
           score: 91,
           recommendation: "apply",
           rateVsMinimum: "above",
+          rateContract: "B2B",
           prep: [{ text: "Learn BPMN basics", done: false }],
           mustHave: ["React, 5+ years", "English B2"],
           niceToHave: ["BPMN editors"],
@@ -151,7 +154,15 @@ describe("POST /analyze", () => {
         JSON.stringify({
           ...modelAnswer,
           rate: "3 000 – 4 000 EUR per month",
-          pay: { min: 3000, max: 4000, period: "month", currency: "EUR" },
+          pay: [
+            {
+              contract: "B2B",
+              min: 3000,
+              max: 4000,
+              period: "month",
+              currency: "EUR",
+            },
+          ],
         }),
       ),
     );
@@ -173,7 +184,15 @@ describe("POST /analyze", () => {
       answerWith(
         JSON.stringify({
           ...modelAnswer,
-          pay: { min: 45, max: 55, period: "hour", currency: "CHF" },
+          pay: [
+            {
+              contract: "B2B",
+              min: 45,
+              max: 55,
+              period: "hour",
+              currency: "CHF",
+            },
+          ],
         }),
       ),
     );

@@ -1,11 +1,12 @@
 import { Amplify } from "aws-amplify";
 import { fetchAuthSession, signOut } from "aws-amplify/auth";
+import { config } from "./config.ts";
 
 Amplify.configure({
   Auth: {
     Cognito: {
-      userPoolId: import.meta.env.VITE_USER_POOL_ID,
-      userPoolClientId: import.meta.env.VITE_USER_POOL_CLIENT_ID,
+      userPoolId: config.userPoolId,
+      userPoolClientId: config.userPoolClientId,
     },
   },
 });

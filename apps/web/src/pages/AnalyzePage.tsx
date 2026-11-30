@@ -211,7 +211,7 @@ export function AnalyzePage() {
         {pageTitle}
         <AnalyzeResultView
           draft={draft}
-          minRate={profile.data?.minRatePlnPerHour}
+          profile={profile.data}
           saving={createContract.isPending}
           onAccept={accept}
           onPass={pass}

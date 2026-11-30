@@ -1,3 +1,4 @@
+import type { Profile } from "@jm/shared";
 import { useState } from "react";
 import { formatDate } from "../../lib/format.ts";
 import { button } from "../../ui/styles.ts";
@@ -10,7 +11,7 @@ import type { Objective, OfferDraft } from "../contracts/types.ts";
 
 interface AnalyzeResultViewProps {
   draft: OfferDraft;
-  minRate?: number;
+  profile?: Profile | null;
   saving: boolean;
   onAccept: (objectives: Objective[]) => void;
   onPass: () => void;
@@ -18,7 +19,7 @@ interface AnalyzeResultViewProps {
 
 export function AnalyzeResultView({
   draft,
-  minRate,
+  profile,
   saving,
   onAccept,
   onPass,
@@ -28,7 +29,7 @@ export function AnalyzeResultView({
   return (
     <div className="mx-auto flex max-w-260 flex-col gap-12 text-[17px] lg:flex-row lg:items-start">
       <ScorePanel analysis={draft.analysis}>
-        <FactsGrid offer={draft} minRate={minRate} />
+        <FactsGrid offer={draft} profile={profile} />
         <div className="flex flex-col gap-2.5">
           <button
             type="button"

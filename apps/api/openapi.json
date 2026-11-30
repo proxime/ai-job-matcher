@@ -85,6 +85,10 @@
             "type": "number",
             "minimum": 1
           },
+          "minSalaryPlnPerMonth": {
+            "type": "number",
+            "minimum": 1
+          },
           "preferences": {
             "type": "object",
             "properties": {
@@ -99,7 +103,8 @@
                     "B2B",
                     "UoP"
                   ]
-                }
+                },
+                "minItems": 1
               }
             },
             "required": [
@@ -113,7 +118,6 @@
           "yearsOfExperience",
           "skills",
           "languages",
-          "minRatePlnPerHour",
           "preferences"
         ]
       },
@@ -142,6 +146,169 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "OfferSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "company": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "workMode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "extension",
+              "url",
+              "paste"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "to-send",
+              "sent",
+              "contact",
+              "hr",
+              "task",
+              "tech",
+              "offer",
+              "rejected",
+              "no-reply"
+            ]
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "recommendation": {
+                "type": "string",
+                "enum": [
+                  "apply",
+                  "quick-shot",
+                  "skip"
+                ]
+              },
+              "strengths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rateVsMinimum": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "within",
+                  "below",
+                  "unknown"
+                ]
+              },
+              "rateContract": {
+                "type": "string",
+                "enum": [
+                  "B2B",
+                  "UoP"
+                ]
+              },
+              "prep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "done": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "done"
+                  ]
+                }
+              },
+              "summary": {
+                "type": "string"
+              },
+              "mustHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "niceToHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "score",
+              "recommendation",
+              "strengths",
+              "gaps",
+              "rateVsMinimum",
+              "prep",
+              "summary"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "company",
+          "title",
+          "source",
+          "status",
+          "analysis",
+          "createdAt"
         ]
       },
       "Offer": {
@@ -241,6 +408,13 @@
                   "within",
                   "below",
                   "unknown"
+                ]
+              },
+              "rateContract": {
+                "type": "string",
+                "enum": [
+                  "B2B",
+                  "UoP"
                 ]
               },
               "prep": {
@@ -372,6 +546,13 @@
                   "within",
                   "below",
                   "unknown"
+                ]
+              },
+              "rateContract": {
+                "type": "string",
+                "enum": [
+                  "B2B",
+                  "UoP"
                 ]
               },
               "prep": {
@@ -575,6 +756,13 @@
                           "unknown"
                         ]
                       },
+                      "rateContract": {
+                        "type": "string",
+                        "enum": [
+                          "B2B",
+                          "UoP"
+                        ]
+                      },
                       "prep": {
                         "type": "array",
                         "items": {
@@ -762,7 +950,7 @@
     },
     "/offers": {
       "get": {
-        "summary": "List the user's contracts",
+        "summary": "List the user's contracts without the text of the job ads",
         "responses": {
           "200": {
             "description": "The contracts",
@@ -771,7 +959,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Offer"
+                    "$ref": "#/components/schemas/OfferSummary"
                   }
                 }
               }

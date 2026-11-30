@@ -5,6 +5,7 @@ export type {
   OfferDraft,
   OfferPatch as ContractPatch,
   OfferSource,
+  OfferSummary,
   OfferStatus,
   RateVsMinimum,
   Recommendation,

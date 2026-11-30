@@ -90,7 +90,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the user's contracts */
+        /** List the user's contracts without the text of the job ads */
         get: {
             parameters: {
                 query?: never;
@@ -106,7 +106,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Offer"][];
+                        "application/json": components["schemas"]["OfferSummary"][];
                     };
                 };
             };
@@ -367,7 +367,8 @@ export interface components {
                 /** @enum {string} */
                 level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "Native";
             }[];
-            minRatePlnPerHour: number;
+            minRatePlnPerHour?: number;
+            minSalaryPlnPerMonth?: number;
             preferences: {
                 remoteOnly: boolean;
                 contract: ("B2B" | "UoP")[];
@@ -377,6 +378,43 @@ export interface components {
             /** @enum {string} */
             code: "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT" | "PROFILE_REQUIRED" | "LIMIT_REACHED" | "RATE_LIMITED" | "ANALYSIS_FAILED";
             message: string;
+        };
+        OfferSummary: {
+            id: string;
+            number: number;
+            company: string;
+            title: string;
+            /** Format: uri */
+            url?: string;
+            rate?: string;
+            workMode?: string;
+            /** @enum {string} */
+            source: "extension" | "url" | "paste";
+            /** @enum {string} */
+            status: "to-send" | "sent" | "contact" | "hr" | "task" | "tech" | "offer" | "rejected" | "no-reply";
+            /** Format: date */
+            appliedAt?: string;
+            notes?: string;
+            analysis: {
+                score: number;
+                /** @enum {string} */
+                recommendation: "apply" | "quick-shot" | "skip";
+                strengths: string[];
+                gaps: string[];
+                /** @enum {string} */
+                rateVsMinimum: "above" | "within" | "below" | "unknown";
+                /** @enum {string} */
+                rateContract?: "B2B" | "UoP";
+                prep: {
+                    text: string;
+                    done: boolean;
+                }[];
+                summary: string;
+                mustHave?: string[];
+                niceToHave?: string[];
+            };
+            /** Format: date-time */
+            createdAt: string;
         };
         Offer: {
             id: string;
@@ -403,6 +441,8 @@ export interface components {
                 gaps: string[];
                 /** @enum {string} */
                 rateVsMinimum: "above" | "within" | "below" | "unknown";
+                /** @enum {string} */
+                rateContract?: "B2B" | "UoP";
                 prep: {
                     text: string;
                     done: boolean;
@@ -432,6 +472,8 @@ export interface components {
                 gaps: string[];
                 /** @enum {string} */
                 rateVsMinimum: "above" | "within" | "below" | "unknown";
+                /** @enum {string} */
+                rateContract?: "B2B" | "UoP";
                 prep: {
                     text: string;
                     done: boolean;
@@ -478,6 +520,8 @@ export interface components {
                     gaps: string[];
                     /** @enum {string} */
                     rateVsMinimum: "above" | "within" | "below" | "unknown";
+                    /** @enum {string} */
+                    rateContract?: "B2B" | "UoP";
                     prep: {
                         text: string;
                         done: boolean;

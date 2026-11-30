@@ -1,31 +1,32 @@
+import type { Profile } from "@jm/shared";
 import clsx from "clsx";
 import { useId } from "react";
 import { Link } from "react-router";
 import { formatContractNumber } from "../../lib/format.ts";
+import { describeRate } from "./minimum.ts";
 import {
   isStrongScore,
-  rateVsMinimumInfo,
   recommendationLabel,
   statusInfo,
   statusOrder,
 } from "./status.ts";
-import type { Offer, OfferStatus } from "./types.ts";
+import type { OfferStatus, OfferSummary } from "./types.ts";
 
 interface ContractPreviewProps {
-  contract: Offer;
-  minRate?: number;
+  contract: OfferSummary;
+  profile?: Profile | null;
   onStatusChange: (id: string, status: OfferStatus) => void;
 }
 
 export function ContractPreview({
   contract,
-  minRate,
+  profile,
   onStatusChange,
 }: ContractPreviewProps) {
   const statusSelectId = useId();
   const { analysis } = contract;
   const strong = isStrongScore(analysis.score);
-  const rate = rateVsMinimumInfo[analysis.rateVsMinimum];
+  const rate = describeRate(analysis, profile);
   const objectivesDone = analysis.prep.filter(
     (objective) => objective.done,
   ).length;
@@ -71,11 +72,9 @@ export function ContractPreview({
           <dd className="mt-1 font-bold">{contract.rate ?? "no range"}</dd>
         </div>
         <div>
-          <dt className="text-sm text-jc-text-muted">
-            vs your {minRate ?? "minimum"}
-          </dt>
+          <dt className="text-sm text-jc-text-muted">{rate.term}</dt>
           <dd className={clsx("mt-1 font-bold", rate.className)}>
-            {rate.label}
+            {rate.value}
           </dd>
         </div>
         <div>

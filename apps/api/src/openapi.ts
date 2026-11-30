@@ -7,6 +7,7 @@ import {
   Offer,
   OfferDraft,
   OfferPatch,
+  OfferSummary,
   Profile,
 } from "@jm/shared";
 
@@ -16,6 +17,7 @@ export const schemas = {
   Offer: Offer.openapi("Offer"),
   OfferDraft: OfferDraft.openapi("OfferDraft"),
   OfferPatch: OfferPatch.openapi("OfferPatch"),
+  OfferSummary: OfferSummary.openapi("OfferSummary"),
   Profile: Profile.openapi("Profile"),
   Error: ApiErrorBody.openapi("Error"),
 };

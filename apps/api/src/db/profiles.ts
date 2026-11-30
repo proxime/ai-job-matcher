@@ -1,4 +1,4 @@
-import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { Profile } from "@jm/shared";
 import { db, tableName } from "./client.ts";
 
@@ -14,28 +14,14 @@ export async function saveProfile(
   userId: string,
   profile: Profile,
 ): Promise<Profile> {
+  const { Item } = await db.send(
+    new GetCommand({ TableName: tableName("PROFILES_TABLE"), Key: { userId } }),
+  );
+
   await db.send(
-    new UpdateCommand({
+    new PutCommand({
       TableName: tableName("PROFILES_TABLE"),
-      Key: { userId },
-      UpdateExpression:
-        "SET #headline = :headline, #yearsOfExperience = :yearsOfExperience, #skills = :skills, #languages = :languages, #minRatePlnPerHour = :minRatePlnPerHour, #preferences = :preferences",
-      ExpressionAttributeNames: {
-        "#headline": "headline",
-        "#yearsOfExperience": "yearsOfExperience",
-        "#skills": "skills",
-        "#languages": "languages",
-        "#minRatePlnPerHour": "minRatePlnPerHour",
-        "#preferences": "preferences",
-      },
-      ExpressionAttributeValues: {
-        ":headline": profile.headline,
-        ":yearsOfExperience": profile.yearsOfExperience,
-        ":skills": profile.skills,
-        ":languages": profile.languages,
-        ":minRatePlnPerHour": profile.minRatePlnPerHour,
-        ":preferences": profile.preferences,
-      },
+      Item: { userId, lastOfferNumber: Item?.lastOfferNumber, ...profile },
     }),
   );
   return profile;

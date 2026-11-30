@@ -1,12 +1,17 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as cdk from "aws-cdk-lib/core";
-import { InfraStack } from "../lib/infra-stack";
+import { InfraStack, type Stage } from "../lib/infra-stack";
 
-const template = Template.fromStack(
-  new InfraStack(new cdk.App(), "TestStack", {
-    env: { region: "eu-north-1" },
-  }),
-);
+const templateFor = (stage: Stage) =>
+  Template.fromStack(
+    new InfraStack(new cdk.App(), "TestStack", {
+      env: { region: "eu-north-1" },
+      stage,
+    }),
+  );
+
+const template = templateFor("prod");
+const devTemplate = templateFor("dev");
 
 test("the web bucket is private", () => {
   template.hasResourceProperties("AWS::S3::Bucket", {
@@ -136,10 +141,33 @@ test("the HTTP API is throttled and allows only known origins", () => {
       ThrottlingBurstLimit: 10,
     },
   });
-  template.hasResourceProperties("AWS::ApiGatewayV2::Api", {
-    CorsConfiguration: {
-      AllowOrigins: Match.arrayWith(["http://localhost:5173"]),
-    },
+  const corsOf = (stack: Template) =>
+    Object.values(stack.findResources("AWS::ApiGatewayV2::Api"))[0].Properties
+      .CorsConfiguration.AllowOrigins as unknown[];
+
+  expect(corsOf(template)).toHaveLength(1);
+  expect(corsOf(template)).not.toContain("http://localhost:5173");
+  expect(corsOf(devTemplate)).toContain("http://localhost:5173");
+});
+
+test("the web app gets its settings from a generated config file", () => {
+  const deployment = Object.values(
+    template.findResources("Custom::CDKBucketDeployment"),
+  )[0].Properties;
+  const settings = JSON.stringify(deployment.SourceMarkers);
+
+  expect(deployment.SourceObjectKeys).toHaveLength(2);
+  expect(settings).toContain("ApiEndpoint");
+  expect(settings).toContain("AuthUserPool");
+  expect(settings).toContain("WebClient");
+});
+
+test("the development stack leaves nothing behind when it is deleted", () => {
+  devTemplate.allResources("AWS::DynamoDB::GlobalTable", {
+    DeletionPolicy: "Delete",
+  });
+  devTemplate.hasResource("AWS::Cognito::UserPool", {
+    DeletionPolicy: "Delete",
   });
 });
 

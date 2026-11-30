@@ -171,7 +171,7 @@ export function ContractsPage() {
         (selected ? (
           <ContractPreview
             contract={selected}
-            minRate={profile.data?.minRatePlnPerHour}
+            profile={profile.data}
             onStatusChange={changeStatus}
           />
         ) : (

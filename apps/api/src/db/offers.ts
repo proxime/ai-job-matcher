@@ -8,13 +8,14 @@ import {
 import {
   applyOfferPatch,
   Offer,
+  OfferSummary,
   type OfferDraft,
   type OfferPatch,
 } from "@jm/shared";
 import { db, tableName } from "./client.ts";
 import { nextOfferNumber } from "./profiles.ts";
 
-export async function listOffers(userId: string): Promise<Offer[]> {
+export async function listOffers(userId: string): Promise<OfferSummary[]> {
   const items: Record<string, unknown>[] = [];
   let startKey: Record<string, unknown> | undefined;
 
@@ -31,7 +32,7 @@ export async function listOffers(userId: string): Promise<Offer[]> {
     startKey = page.LastEvaluatedKey;
   } while (startKey);
 
-  return items.map((item) => Offer.parse(item));
+  return items.map((item) => OfferSummary.parse(item));
 }
 
 export async function getOffer(

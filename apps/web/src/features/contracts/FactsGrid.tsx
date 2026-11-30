@@ -1,22 +1,20 @@
+import type { Profile } from "@jm/shared";
 import clsx from "clsx";
-import { rateVsMinimumInfo, sourceLabel } from "./status.ts";
+import { describeRate } from "./minimum.ts";
+import { sourceLabel } from "./status.ts";
 import type { OfferDraft } from "./types.ts";
 
 interface FactsGridProps {
   offer: Pick<OfferDraft, "rate" | "workMode" | "source" | "analysis">;
-  minRate?: number;
+  profile?: Profile | null;
   className?: string;
 }
 
-export function FactsGrid({ offer, minRate, className }: FactsGridProps) {
-  const rate = rateVsMinimumInfo[offer.analysis.rateVsMinimum];
+export function FactsGrid({ offer, profile, className }: FactsGridProps) {
+  const rate = describeRate(offer.analysis, profile);
   const facts = [
     { term: "Payout", value: offer.rate ?? "no range" },
-    {
-      term: `vs your ${minRate ?? "minimum"}`,
-      value: rate.label,
-      className: rate.className,
-    },
+    { term: rate.term, value: rate.value, className: rate.className },
     { term: "Mode", value: offer.workMode ?? "not stated" },
     { term: "Source", value: sourceLabel[offer.source] },
   ];

@@ -41,8 +41,10 @@ The project is built step by step. This page describes what exists today.
 | Amazon Bedrock | Runs Claude Haiku 4.5, which reads the offer and returns the analysis in a fixed JSON structure |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
-Everything is deployed to `eu-north-1` as one stack, `JobMatcherStack`. Nothing
-is created by hand in the console.
+Everything is deployed to `eu-north-1` from one CDK app as two stacks with the
+same resources: `JobMatcherStack` (production) and `JobMatcherStack-Dev`
+(development, with its own users, data and address). Nothing is created by hand
+in the console.
 
 ## Tech stack
 
@@ -84,9 +86,14 @@ pnpm test
 pnpm build    # build every package and synthesize the stack
 ```
 
-The web app calls the deployed API and user pool. Copy `apps/web/.env.example`
-to `apps/web/.env` and fill it in from the stack outputs `ApiUrl`, `UserPoolId`
-and `UserPoolClientId`.
+The local web app calls a deployed API and user pool. Copy
+`apps/web/.env.example` to `apps/web/.env` and fill it in from the outputs of
+the development stack: `ApiUrl`, `UserPoolId` and `UserPoolClientId`. Only that
+stack accepts requests from `localhost`.
+
+The deployed web app does not use `.env`. Each stack writes a `config.json`
+next to the app with its own addresses, and the app reads it on start, so one
+build works in both environments.
 
 ## Deploying
 
@@ -94,9 +101,15 @@ Run these from the repository root. Both build every package first, because
 the deployment uploads the contents of `apps/web/dist`.
 
 ```sh
-pnpm aws:diff      # show what would change
-pnpm aws:deploy    # build and deploy
+pnpm aws:diff:dev      # show what would change in development
+pnpm aws:deploy:dev    # build and deploy development
+pnpm aws:diff:prod     # show what would change in production
+pnpm aws:deploy:prod   # build and deploy production
 ```
+
+Try a change in development first. Deleting the development stack
+(`pnpm cdk destroy JobMatcherStack-Dev`) removes its data and users too; the
+production tables and user pool are kept even if their stack is deleted.
 
 Other CDK commands work from the root too, for example `pnpm cdk synth`.
 

@@ -76,7 +76,7 @@ describe("ContractsPage", () => {
         name: "Senior Front-end Engineer",
       }),
     ).toBeVisible();
-    expect(await screen.findByText("vs your 130")).toBeVisible();
+    expect(await screen.findByText("vs your 130 PLN/h")).toBeVisible();
   });
 
   it("shows closed contracts when that filter is chosen", async () => {

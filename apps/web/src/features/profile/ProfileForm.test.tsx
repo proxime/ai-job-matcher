@@ -40,7 +40,7 @@ describe("ProfileForm", () => {
       await screen.findByText("Describe yourself in a few words."),
     ).toBeVisible();
     expect(screen.getByText("Enter your years of experience.")).toBeVisible();
-    expect(screen.getByText("Enter your minimum rate.")).toBeVisible();
+    expect(screen.getByText("Choose at least one contract type.")).toBeVisible();
     expect(screen.getByText("Add at least one skill.")).toBeVisible();
     expect(screen.getByLabelText("Headline")).toBeInvalid();
     expect(onSave).not.toHaveBeenCalled();
@@ -53,12 +53,12 @@ describe("ProfileForm", () => {
 
     await user.type(screen.getByLabelText("Headline"), "  Senior Frontend  ");
     await user.type(screen.getByLabelText("Years of experience"), "6");
-    await user.type(screen.getByLabelText(/Minimum rate/), "130");
     await addSkill(user, "React", "Regular");
     await addSkill(user, "TypeScript", "Regular");
     await addLanguage(user, "English", "B2");
     await user.click(screen.getByLabelText("Remote only"));
     await user.click(screen.getByLabelText("B2B contract"));
+    await user.type(screen.getByLabelText(/Minimum rate/), "130");
     await user.click(save());
 
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
@@ -143,6 +143,56 @@ describe("ProfileForm", () => {
 
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
     expect(onSave.mock.calls[0][0].languages).toEqual([]);
+  });
+
+  it("asks for a minimum only for the contract types the user accepts", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(
+      <ProfileForm profile={sampleProfile} saving={false} onSave={onSave} />,
+    );
+
+    expect(screen.getByLabelText(/Minimum rate/)).toHaveValue(130);
+    expect(screen.queryByLabelText(/Minimum salary/)).toBeNull();
+
+    await user.click(screen.getByLabelText("Employment contract (UoP)"));
+    await user.click(save());
+
+    expect(await screen.findByText("Enter your minimum salary.")).toBeVisible();
+    expect(onSave).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText(/Minimum salary/), "16000");
+    await user.click(save());
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      minRatePlnPerHour: 130,
+      minSalaryPlnPerMonth: 16000,
+      preferences: { contract: ["B2B", "UoP"] },
+    });
+  });
+
+  it("forgets the minimum of a contract type the user unchecks", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(
+      <ProfileForm
+        profile={{
+          ...sampleProfile,
+          minSalaryPlnPerMonth: 16000,
+          preferences: { remoteOnly: true, contract: ["B2B", "UoP"] },
+        }}
+        saving={false}
+        onSave={onSave}
+      />,
+    );
+
+    await user.click(screen.getByLabelText("B2B contract"));
+    await user.click(save());
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0].minRatePlnPerHour).toBeUndefined();
+    expect(onSave.mock.calls[0][0].minSalaryPlnPerMonth).toBe(16000);
   });
 
   it("disables saving while a save is in progress", () => {

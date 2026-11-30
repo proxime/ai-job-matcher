@@ -7,15 +7,30 @@ import {
 } from "@jm/shared";
 import clsx from "clsx";
 import { useId } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Field } from "../../ui/Field.tsx";
 import { fieldAria } from "../../ui/field-aria.ts";
 import { button, input } from "../../ui/styles.ts";
 import { LevelListField } from "./LevelListField.tsx";
 
-const contractTypes: { value: ContractType; label: string }[] = [
-  { value: "B2B", label: "B2B contract" },
-  { value: "UoP", label: "Employment contract (UoP)" },
+const contractTypes: {
+  value: ContractType;
+  label: string;
+  minimumField: "minRatePlnPerHour" | "minSalaryPlnPerMonth";
+  minimumLabel: string;
+}[] = [
+  {
+    value: "B2B",
+    label: "B2B contract",
+    minimumField: "minRatePlnPerHour",
+    minimumLabel: "Minimum rate (PLN/h, net)",
+  },
+  {
+    value: "UoP",
+    label: "Employment contract (UoP)",
+    minimumField: "minSalaryPlnPerMonth",
+    minimumLabel: "Minimum salary (PLN/month, gross)",
+  },
 ];
 
 const skillLevels = skillLevelNames.map((label, index) => ({
@@ -38,6 +53,9 @@ const emptyProfile = {
   preferences: { remoteOnly: false, contract: [] },
 };
 
+const toOptionalNumber = (value: string) =>
+  value === "" ? undefined : Number(value);
+
 interface ProfileFormProps {
   profile: Profile | null;
   saving: boolean;
@@ -54,10 +72,12 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
     resolver: zodResolver(Profile),
     defaultValues: profile ?? emptyProfile,
   });
+  const acceptedContracts = useWatch({ control, name: "preferences.contract" });
   const baseId = useId();
   const headlineId = `${baseId}-headline`;
   const yearsId = `${baseId}-years`;
-  const rateId = `${baseId}-rate`;
+  const contractErrorId = `${baseId}-contract-error`;
+  const contractError = errors.preferences?.contract?.message;
 
   return (
     <form
@@ -78,7 +98,7 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
         />
       </Field>
 
-      <div className="grid items-start gap-4 sm:grid-cols-2">
+      <div className="sm:max-w-1/2 sm:pr-2">
         <Field
           label="Years of experience"
           htmlFor={yearsId}
@@ -90,19 +110,6 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
             className={input.onSurface}
             {...fieldAria(yearsId, { error: !!errors.yearsOfExperience })}
             {...register("yearsOfExperience", { valueAsNumber: true })}
-          />
-        </Field>
-        <Field
-          label="Minimum rate (PLN/h, B2B)"
-          htmlFor={rateId}
-          error={errors.minRatePlnPerHour?.message}
-        >
-          <input
-            id={rateId}
-            type="number"
-            className={input.onSurface}
-            {...fieldAria(rateId, { error: !!errors.minRatePlnPerHour })}
-            {...register("minRatePlnPerHour", { valueAsNumber: true })}
           />
         </Field>
       </div>
@@ -141,7 +148,10 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
         )}
       />
 
-      <fieldset className="flex flex-col">
+      <fieldset
+        className="flex flex-col"
+        aria-describedby={contractError ? contractErrorId : undefined}
+      >
         <legend className="mb-2.5 font-medium">Preferences</legend>
         <label className={checkboxRow}>
           <input
@@ -151,17 +161,52 @@ export function ProfileForm({ profile, saving, onSave }: ProfileFormProps) {
           />
           Remote only
         </label>
-        {contractTypes.map(({ value, label }) => (
-          <label key={value} className={checkboxRow}>
-            <input
-              type="checkbox"
-              value={value}
-              className={checkbox}
-              {...register("preferences.contract")}
-            />
-            {label}
-          </label>
-        ))}
+
+        {contractTypes.map(({ value, label, minimumField, minimumLabel }) => {
+          const minimumId = `${baseId}-${minimumField}`;
+          const minimumError = errors[minimumField]?.message;
+
+          return (
+            <div key={value}>
+              <label className={checkboxRow}>
+                <input
+                  type="checkbox"
+                  value={value}
+                  className={checkbox}
+                  {...register("preferences.contract")}
+                />
+                {label}
+              </label>
+
+              {acceptedContracts.includes(value) && (
+                <div className="mt-1 mb-3 ml-8 sm:max-w-70">
+                  <Field
+                    label={minimumLabel}
+                    htmlFor={minimumId}
+                    error={minimumError}
+                  >
+                    <input
+                      id={minimumId}
+                      type="number"
+                      className={input.onSurface}
+                      {...fieldAria(minimumId, { error: !!minimumError })}
+                      {...register(minimumField, {
+                        setValueAs: toOptionalNumber,
+                        shouldUnregister: true,
+                      })}
+                    />
+                  </Field>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {contractError && (
+          <p id={contractErrorId} className="text-[15px] text-jc-pink-soft">
+            {contractError}
+          </p>
+        )}
       </fieldset>
 
       <button

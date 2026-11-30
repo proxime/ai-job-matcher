@@ -1,7 +1,13 @@
 import { api } from "../../lib/api-client.ts";
-import type { ContractPatch, Offer, OfferDraft } from "./types.ts";
+import type {
+  ContractPatch,
+  Offer,
+  OfferDraft,
+  OfferSummary,
+} from "./types.ts";
 
-export const listContracts = (): Promise<Offer[]> => api.get("/offers");
+export const listContracts = (): Promise<OfferSummary[]> =>
+  api.get("/offers");
 
 export const getContract = (id: string): Promise<Offer> =>
   api.get("/offers/{id}", { params: { path: { id } } });

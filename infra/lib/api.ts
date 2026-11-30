@@ -33,7 +33,7 @@ interface ApiProps {
 }
 
 export class Api extends Construct {
-  readonly url: string;
+  readonly endpoint: string;
 
   constructor(scope: Construct, id: string, props: ApiProps) {
     super(scope, id);
@@ -124,12 +124,12 @@ export class Api extends Construct {
       authorizer,
     });
 
-    const stage = new apigateway.HttpStage(this, "Stage", {
+    new apigateway.HttpStage(this, "Stage", {
       httpApi,
       autoDeploy: true,
       throttle: { rateLimit: 5, burstLimit: 10 },
     });
 
-    this.url = stage.url;
+    this.endpoint = httpApi.apiEndpoint;
   }
 }

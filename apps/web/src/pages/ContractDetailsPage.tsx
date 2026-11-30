@@ -103,7 +103,7 @@ export function ContractDetailsPage() {
 
           <FactsGrid
             offer={contract}
-            minRate={profile.data?.minRatePlnPerHour}
+            profile={profile.data}
             className="border-t border-jc-line pt-4"
           />
 

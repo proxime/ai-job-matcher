@@ -11,9 +11,20 @@ import { DataTables } from "./data-tables";
 
 const webDistPath = path.join(__dirname, "../../apps/web/dist");
 
+export type Stage = "prod" | "dev";
+
+interface InfraStackProps extends cdk.StackProps {
+  stage: Stage;
+}
+
 export class InfraStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props: InfraStackProps) {
     super(scope, id, props);
+
+    const isProd = props.stage === "prod";
+    const dataRemovalPolicy = isProd
+      ? cdk.RemovalPolicy.RETAIN
+      : cdk.RemovalPolicy.DESTROY;
 
     const webBucket = new s3.Bucket(this, "WebBucket", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -26,7 +37,7 @@ export class InfraStack extends cdk.Stack {
       this,
       "WebDistribution",
       {
-        comment: "Job Coast web app",
+        comment: `Job Coast web app (${props.stage})`,
         defaultRootObject: "index.html",
         defaultBehavior: {
           origin: origins.S3BucketOrigin.withOriginAccessControl(webBucket),
@@ -41,28 +52,37 @@ export class InfraStack extends cdk.Stack {
       },
     );
 
+    const webUrl = `https://${webDistribution.distributionDomainName}`;
+
+    const tables = new DataTables(this, "Tables", {
+      removalPolicy: dataRemovalPolicy,
+    });
+
+    const auth = new Auth(this, "Auth", { removalPolicy: dataRemovalPolicy });
+
+    const api = new Api(this, "Api", {
+      auth,
+      tables,
+      allowedOrigins: isProd ? [webUrl] : [webUrl, "http://localhost:5173"],
+    });
+
     new s3deploy.BucketDeployment(this, "WebDeployment", {
-      sources: [s3deploy.Source.asset(webDistPath)],
+      sources: [
+        s3deploy.Source.asset(webDistPath),
+        s3deploy.Source.jsonData("config.json", {
+          apiUrl: api.endpoint,
+          userPoolId: auth.userPool.userPoolId,
+          userPoolClientId: auth.webClient.userPoolClientId,
+        }),
+      ],
       destinationBucket: webBucket,
       distribution: webDistribution,
       distributionPaths: ["/*"],
     });
 
-    const webUrl = `https://${webDistribution.distributionDomainName}`;
-
-    const tables = new DataTables(this, "Tables");
-
-    const auth = new Auth(this, "Auth");
-
-    const api = new Api(this, "Api", {
-      auth,
-      tables,
-      allowedOrigins: [webUrl, "http://localhost:5173"],
-    });
-
     new cdk.CfnOutput(this, "WebUrl", { value: webUrl });
 
-    new cdk.CfnOutput(this, "ApiUrl", { value: api.url });
+    new cdk.CfnOutput(this, "ApiUrl", { value: api.endpoint });
 
     new cdk.CfnOutput(this, "UserPoolId", {
       value: auth.userPool.userPoolId,

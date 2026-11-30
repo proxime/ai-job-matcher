@@ -9,8 +9,10 @@
     "lint": "eslint .",
     "test": "turbo run test",
     "cdk": "pnpm --filter @jm/infra exec cdk",
-    "aws:diff": "turbo run build && pnpm cdk diff",
-    "aws:deploy": "turbo run build && pnpm cdk deploy"
+    "aws:diff:dev": "turbo run build && pnpm cdk diff JobMatcherStack-Dev",
+    "aws:deploy:dev": "turbo run build && pnpm cdk deploy JobMatcherStack-Dev",
+    "aws:diff:prod": "turbo run build && pnpm cdk diff JobMatcherStack",
+    "aws:deploy:prod": "turbo run build && pnpm cdk deploy JobMatcherStack"
   },
   "keywords": [],
   "author": "",

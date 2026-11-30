@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "scripts": {
     "build": "cdk synth -q",
-    "deploy": "cdk deploy",
     "watch": "tsc -w",
     "test": "jest",
     "cdk": "cdk"

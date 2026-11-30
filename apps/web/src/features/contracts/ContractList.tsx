@@ -1,12 +1,12 @@
 import clsx from "clsx";
 import { Link } from "react-router";
 import { isStrongScore, statusInfo } from "./status.ts";
-import type { Offer } from "./types.ts";
+import type { OfferSummary } from "./types.ts";
 
 interface ContractListProps {
-  contracts: Offer[];
+  contracts: OfferSummary[];
   selectedId?: string;
-  linkTo: (contract: Offer) => string;
+  linkTo: (contract: OfferSummary) => string;
   replaceHistory?: boolean;
 }
 

@@ -39,6 +39,20 @@ describe("GET /offers", () => {
     });
   });
 
+  it("leaves the text of the job ad out of the list but keeps it in the details", async () => {
+    const withText = { ...stored, rawText: "The whole job ad." };
+    db.on(QueryCommand).resolves({ Items: [withText] });
+    db.on(GetCommand).resolves({ Item: withText });
+
+    const list = await request("/offers");
+    const details = await request("/offers/offer-1");
+
+    expect(await list.json()).toEqual([sampleOffer]);
+    expect(await details.json()).toMatchObject({
+      rawText: "The whole job ad.",
+    });
+  });
+
   it("reads every page of results", async () => {
     db.on(QueryCommand)
       .resolvesOnce({

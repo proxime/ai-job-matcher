@@ -2,11 +2,15 @@ import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as cdk from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 
+interface AuthProps {
+  removalPolicy: cdk.RemovalPolicy;
+}
+
 export class Auth extends Construct {
   readonly userPool: cognito.UserPool;
   readonly webClient: cognito.UserPoolClient;
 
-  constructor(scope: Construct, id: string) {
+  constructor(scope: Construct, id: string, props: AuthProps) {
     super(scope, id);
 
     this.userPool = new cognito.UserPool(this, "UserPool", {
@@ -22,7 +26,7 @@ export class Auth extends Construct {
         requireDigits: true,
         requireSymbols: false,
       },
-      removalPolicy: cdk.RemovalPolicy.RETAIN,
+      removalPolicy: props.removalPolicy,
     });
 
     this.webClient = this.userPool.addClient("WebClient", {

@@ -94,9 +94,12 @@ async function toResult(
     return { isJobOffer: false };
   }
 
-  const plnPerCurrencyUnit = analysis.pay
-    ? await getPlnRate(analysis.pay.currency)
-    : undefined;
+  const pays = await Promise.all(
+    analysis.pay.map(async (pay) => ({
+      pay,
+      plnPerCurrencyUnit: await getPlnRate(pay.currency),
+    })),
+  );
 
   const draft = OfferDraft.safeParse({
     company: analysis.company || "Unknown company",
@@ -110,11 +113,7 @@ async function toResult(
     analysis: {
       score: Math.min(100, Math.max(0, Math.round(analysis.score))),
       recommendation: analysis.recommendation,
-      rateVsMinimum: compareRateWithMinimum(
-        analysis.pay,
-        plnPerCurrencyUnit,
-        profile.minRatePlnPerHour,
-      ),
+      ...compareRateWithMinimum(pays, profile),
       summary: analysis.summary,
       strengths: analysis.strengths,
       gaps: analysis.gaps,

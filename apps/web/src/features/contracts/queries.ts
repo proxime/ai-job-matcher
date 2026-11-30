@@ -8,7 +8,7 @@ import {
   listContracts,
   updateContract,
 } from "./api.ts";
-import type { ContractPatch, Offer } from "./types.ts";
+import type { ContractPatch, Offer, OfferSummary } from "./types.ts";
 
 const contractKeys = {
   all: ["contracts"] as const,
@@ -49,14 +49,14 @@ export function useUpdateContract() {
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: contractKeys.all });
 
-      const previousList = queryClient.getQueryData<Offer[]>(
+      const previousList = queryClient.getQueryData<OfferSummary[]>(
         contractKeys.list,
       );
       const previousDetail = queryClient.getQueryData<Offer>(
         contractKeys.detail(id),
       );
 
-      queryClient.setQueryData<Offer[]>(contractKeys.list, (current) =>
+      queryClient.setQueryData<OfferSummary[]>(contractKeys.list, (current) =>
         current?.map((contract) =>
           contract.id === id ? applyOfferPatch(contract, patch) : contract,
         ),

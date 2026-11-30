@@ -14,7 +14,10 @@ afterAll(() => {
 
 test("the bundled API function starts and answers a request", () => {
   const app = new cdk.App();
-  new InfraStack(app, "BundleTestStack", { env: { region: "eu-north-1" } });
+  new InfraStack(app, "BundleTestStack", {
+    env: { region: "eu-north-1" },
+    stage: "prod",
+  });
   const outputDirectory = app.synth().directory;
 
   const bundle = fs
