@@ -7,22 +7,26 @@ The project is built step by step. This page describes what exists today.
 
 ## Status
 
-- **Done:** the web interface, its hosting on AWS, and an API that stores the
-  profile and the contracts in DynamoDB.
-- **Not yet:** sign-in and the AI analysis. Until sign-in exists, everyone who
-  opens the app works on one shared demo account, and the analysis returns a
-  fixed sample result.
+- **Done:** the web interface and its hosting on AWS, sign-in with email and
+  password, an API that stores each user's profile and contracts in DynamoDB,
+  and the AI analysis of an offer given as a link or as pasted text.
+- **Not yet:** the browser extension.
 
 ## What you can do in the app
 
-- **Contracts** – browse offers, search and filter them, preview the selected
-  one and change its status.
+- **Account** – create an account, confirm the email with a code, sign in and
+  reset the password. Every user sees only their own data.
+- **Profile** – save the skills with their levels, the languages, the experience
+  and the minimum rate that every offer is compared with. The app asks for it
+  before anything else.
+- **Analyze** – give a link to an offer or paste its text and get a match score,
+  a recommendation, strengths, risks and things to prepare. When a site refuses
+  the request or the page has no readable text, the app says so and asks for the
+  pasted text. Each user has a daily limit of analyses.
+- **Contracts** – browse saved offers, search and filter them, preview the
+  selected one and change its status.
 - **Contract details** – read the full analysis, tick off preparation
   objectives, set the application date and keep notes.
-- **Analyze** – paste a link or the text of an offer and walk through the
-  loading, result and error screens.
-- **Profile** – edit the skills, experience and minimum rate that every offer is
-  compared with.
 
 ## AWS services in use
 
@@ -30,9 +34,11 @@ The project is built step by step. This page describes what exists today.
 | --- | --- |
 | Amazon S3 | Stores the built web app in a private bucket |
 | Amazon CloudFront | Serves the app over HTTPS; the only reader of the bucket (Origin Access Control) |
-| Amazon API Gateway | Public HTTP API with request throttling and CORS limited to the web app |
-| AWS Lambda | Runs the API (a Hono app in one function) and the deployment helpers |
-| Amazon DynamoDB | Stores profiles and contracts in two on-demand tables |
+| Amazon Cognito | User accounts; issues the tokens the API checks |
+| Amazon API Gateway | HTTP API that verifies the Cognito token on every route, with throttling and CORS limited to the web app |
+| AWS Lambda | Runs the API (one Hono app in two functions: a general one and one for the analysis with longer timeout and access to the model) |
+| Amazon DynamoDB | Stores profiles, contracts and the daily usage counters in on-demand tables |
+| Amazon Bedrock | Runs Claude Haiku 4.5, which reads the offer and returns the analysis in a fixed JSON structure |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
 Everything is deployed to `eu-north-1` as one stack, `JobMatcherStack`. Nothing
@@ -42,6 +48,14 @@ is created by hand in the console.
 
 - **Web:** React, Vite, TypeScript, React Router, TanStack Query, Tailwind CSS,
   react-hook-form with Zod
+- **Sign-in:** Amplify Auth with custom forms
+- **AI:** Bedrock Converse API with structured output; the model's answer is
+  validated with Zod and the pay comparison is computed in code, with exchange
+  rates from the public NBP API
+- **Reading links:** one plain request per analysis with an honest user agent,
+  no browser emulation or proxies; only public addresses are fetched. The text
+  comes from the page's JSON-LD `JobPosting` data or, without it, from the main
+  content (cheerio)
 - **API:** Hono on AWS Lambda with Zod validation. The routes produce an OpenAPI
   document (`apps/api/openapi.json`), and the web app's client types are
   generated from it
@@ -70,8 +84,9 @@ pnpm test
 pnpm build    # build every package and synthesize the stack
 ```
 
-The web app calls the deployed API. Copy `apps/web/.env.example` to
-`apps/web/.env` and set `VITE_API_URL` to the `ApiUrl` output of the stack.
+The web app calls the deployed API and user pool. Copy `apps/web/.env.example`
+to `apps/web/.env` and fill it in from the stack outputs `ApiUrl`, `UserPoolId`
+and `UserPoolClientId`.
 
 ## Deploying
 
@@ -89,8 +104,5 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. Sign-in – Amazon Cognito
-2. AI analysis – Amazon Bedrock with structured, validated responses
-3. Analysis from a link
-4. Chrome extension that analyzes the offer open in the browser
-5. CI/CD with GitHub Actions and monitoring in CloudWatch
+1. Chrome extension that analyzes the offer open in the browser
+2. CI/CD with GitHub Actions and monitoring in CloudWatch

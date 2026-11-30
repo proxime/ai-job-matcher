@@ -1,8 +1,8 @@
-import { ApiError, type AnalyzeFormValues } from "@jm/shared";
+import { ApiError, offerLink, type AnalyzeFormValues } from "@jm/shared";
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { AnalyzeForm } from "../features/analyze/AnalyzeForm.tsx";
 import { AnalyzeProgress } from "../features/analyze/AnalyzeProgress.tsx";
 import { AnalyzeResultView } from "../features/analyze/AnalyzeResultView.tsx";
@@ -32,16 +32,22 @@ export function AnalyzePage() {
   const profile = useProfile();
   const navigate = useNavigate();
 
-  const analyzeText = ({ url, text }: AnalyzeFormValues, force?: boolean) => {
-    analyze.mutate({ source: "paste", text, url: url || undefined, force });
-  };
-
   const submit = (next: AnalyzeFormValues) => {
     setValues(next);
-    if (next.mode === "link") {
-      analyze.mutate({ source: "url", url: next.url });
-    } else {
-      analyzeText(next);
+    analyze.mutate(
+      next.mode === "link"
+        ? { source: "url", url: next.url }
+        : {
+            source: "paste",
+            text: next.text,
+            url: offerLink.safeParse(next.url).data,
+          },
+    );
+  };
+
+  const analyzeAnyway = () => {
+    if (analyze.variables) {
+      analyze.mutate({ ...analyze.variables, force: true });
     }
   };
 
@@ -59,10 +65,52 @@ export function AnalyzePage() {
   }
 
   if (analyze.isError) {
+    const errorCode =
+      analyze.error instanceof ApiError ? analyze.error.code : "UNKNOWN";
     const unreadable =
-      analyze.error instanceof ApiError &&
-      (analyze.error.code === "FETCH_BLOCKED" ||
-        analyze.error.code === "NO_CONTENT");
+      errorCode === "FETCH_BLOCKED" || errorCode === "NO_CONTENT";
+
+    if (errorCode === "PROFILE_REQUIRED") {
+      return <Navigate to="/profile" replace />;
+    }
+
+    if (errorCode === "RATE_LIMITED") {
+      return (
+        <StateCard accent="amber" title="A bit too fast">
+          {pageTitle}
+          <p className="leading-[1.55] text-jc-text-body">
+            You can run five analyses a minute. Wait a moment and try again —
+            your input is still here.
+          </p>
+          <button
+            type="button"
+            onClick={() => analyze.reset()}
+            className={clsx(button.secondary, "mt-2 self-start")}
+          >
+            Back to the form
+          </button>
+        </StateCard>
+      );
+    }
+
+    if (errorCode === "LIMIT_REACHED") {
+      return (
+        <StateCard accent="amber" title="Daily limit reached">
+          {pageTitle}
+          <p className="leading-[1.55] text-jc-text-body">
+            You have used all of today's analyses. The limit resets at
+            midnight UTC, and your input is still here.
+          </p>
+          <button
+            type="button"
+            onClick={() => analyze.reset()}
+            className={clsx(button.secondary, "mt-2 self-start")}
+          >
+            Back to the form
+          </button>
+        </StateCard>
+      );
+    }
 
     if (!unreadable) {
       return (
@@ -86,8 +134,10 @@ export function AnalyzePage() {
       <StateCard accent="amber" title="We couldn't read this page">
         {pageTitle}
         <p className="leading-[1.55] text-jc-text-body">
-          The site blocks automated access, so we can't fetch the offer from
-          the link. Nothing is lost — pick another way:
+          {errorCode === "NO_CONTENT"
+            ? "We opened the page but found no offer text on it. Some sites only show the offer after scripts run in a browser."
+            : "The site doesn't let us fetch the offer from the link."}{" "}
+          Nothing is lost — pick another way:
         </p>
         <div className="mt-2 flex flex-col gap-2.5">
           <InstallExtensionLink label="Use the extension" variant="primary" />
@@ -114,15 +164,16 @@ export function AnalyzePage() {
       <StateCard accent="lavender" title="This doesn't look like a job offer">
         {pageTitle}
         <p className="leading-[1.55] text-jc-text-body">
-          We found no role, requirements or company in this text. Check that
-          you copied the whole ad, not just the page header.
+          We found no role, requirements or company here. Check that the link
+          opens a single offer, or that you copied the whole ad and not just
+          the page header.
         </p>
         <div className="mt-2 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => {
               analyze.reset();
-              setValues({ ...values, text: "" });
+              setValues({ ...emptyValues, mode: values.mode });
             }}
             className={button.primary}
           >
@@ -130,7 +181,7 @@ export function AnalyzePage() {
           </button>
           <button
             type="button"
-            onClick={() => analyzeText(values, true)}
+            onClick={analyzeAnyway}
             className={button.secondary}
           >
             Analyze anyway

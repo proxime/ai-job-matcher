@@ -19,11 +19,12 @@ export async function saveProfile(
       TableName: tableName("PROFILES_TABLE"),
       Key: { userId },
       UpdateExpression:
-        "SET #headline = :headline, #yearsOfExperience = :yearsOfExperience, #skills = :skills, #minRatePlnPerHour = :minRatePlnPerHour, #preferences = :preferences",
+        "SET #headline = :headline, #yearsOfExperience = :yearsOfExperience, #skills = :skills, #languages = :languages, #minRatePlnPerHour = :minRatePlnPerHour, #preferences = :preferences",
       ExpressionAttributeNames: {
         "#headline": "headline",
         "#yearsOfExperience": "yearsOfExperience",
         "#skills": "skills",
+        "#languages": "languages",
         "#minRatePlnPerHour": "minRatePlnPerHour",
         "#preferences": "preferences",
       },
@@ -31,6 +32,7 @@ export async function saveProfile(
         ":headline": profile.headline,
         ":yearsOfExperience": profile.yearsOfExperience,
         ":skills": profile.skills,
+        ":languages": profile.languages,
         ":minRatePlnPerHour": profile.minRatePlnPerHour,
         ":preferences": profile.preferences,
       },

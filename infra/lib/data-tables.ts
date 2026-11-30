@@ -5,6 +5,7 @@ import { Construct } from "constructs";
 export class DataTables extends Construct {
   readonly profiles: dynamodb.TableV2;
   readonly offers: dynamodb.TableV2;
+  readonly usage: dynamodb.TableV2;
 
   constructor(scope: Construct, id: string) {
     super(scope, id);
@@ -18,6 +19,14 @@ export class DataTables extends Construct {
     this.offers = new dynamodb.TableV2(this, "Offers", {
       partitionKey: { name: "userId", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "id", type: dynamodb.AttributeType.STRING },
+      billing: dynamodb.Billing.onDemand(),
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    this.usage = new dynamodb.TableV2(this, "Usage", {
+      partitionKey: { name: "userId", type: dynamodb.AttributeType.STRING },
+      sortKey: { name: "day", type: dynamodb.AttributeType.STRING },
+      timeToLiveAttribute: "expiresAt",
       billing: dynamodb.Billing.onDemand(),
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });

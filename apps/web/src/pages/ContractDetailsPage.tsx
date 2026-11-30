@@ -4,6 +4,7 @@ import { AnalysisBody } from "../features/contracts/AnalysisBody.tsx";
 import { FactsGrid } from "../features/contracts/FactsGrid.tsx";
 import { NotesField } from "../features/contracts/NotesField.tsx";
 import { ObjectiveList } from "../features/contracts/ObjectiveList.tsx";
+import { OriginalAd } from "../features/contracts/OriginalAd.tsx";
 import {
   useContract,
   useDeleteContract,
@@ -17,7 +18,7 @@ import type {
 } from "../features/contracts/types.ts";
 import { useProfile } from "../features/profile/queries.ts";
 import { formatContractNumber, formatDate } from "../lib/format.ts";
-import { button, input } from "../ui/styles.ts";
+import { input } from "../ui/styles.ts";
 import { NotFoundPage } from "./NotFoundPage.tsx";
 
 export function ContractDetailsPage() {
@@ -106,17 +107,6 @@ export function ContractDetailsPage() {
             className="border-t border-jc-line pt-4"
           />
 
-          {contract.url && (
-            <a
-              href={contract.url}
-              target="_blank"
-              rel="noreferrer"
-              className={button.secondary}
-            >
-              Open the job ad ↗
-            </a>
-          )}
-
           <button
             type="button"
             onClick={remove}
@@ -145,16 +135,7 @@ export function ContractDetailsPage() {
             onSave={(notes) => patch({ notes })}
           />
 
-          {contract.rawText && (
-            <details className="rounded-jc bg-jc-surface px-4.5">
-              <summary className="flex min-h-13 cursor-pointer items-center font-medium">
-                Original job ad
-              </summary>
-              <p className="pb-4.5 leading-[1.55] whitespace-pre-line text-jc-text-body">
-                {contract.rawText}
-              </p>
-            </details>
-          )}
+          <OriginalAd offer={contract} />
         </article>
       </div>
     </div>

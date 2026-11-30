@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import type { ApiErrorBody } from "@jm/shared";
 import { HTTPException } from "hono/http-exception";
 import { notFound } from "./openapi.ts";
+import { analyze } from "./routes/analyze.ts";
 import { offers } from "./routes/offers.ts";
 import { profile } from "./routes/profile.ts";
 import type { Env } from "./user.ts";
@@ -9,6 +10,7 @@ import type { Env } from "./user.ts";
 export const app = new OpenAPIHono<Env>()
   .route("/profile", profile)
   .route("/offers", offers)
+  .route("/analyze", analyze)
   .notFound((context) => context.json(notFound, 404))
   .onError((error, context) => {
     if (error instanceof HTTPException && error.status === 401) {

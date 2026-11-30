@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const MAX_OFFER_TEXT_LENGTH = 20_000;
 
-const offerLink = z
+export const offerLink = z
   .string()
   .min(1, "Paste the link to the offer.")
   .pipe(

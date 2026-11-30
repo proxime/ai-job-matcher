@@ -1,6 +1,8 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Env } from "./user.ts";
 import {
+  AnalyzeRequest,
+  AnalyzeResult,
   ApiErrorBody,
   Offer,
   OfferDraft,
@@ -9,6 +11,8 @@ import {
 } from "@jm/shared";
 
 export const schemas = {
+  AnalyzeRequest: AnalyzeRequest.openapi("AnalyzeRequest"),
+  AnalyzeResult: AnalyzeResult.openapi("AnalyzeResult"),
   Offer: Offer.openapi("Offer"),
   OfferDraft: OfferDraft.openapi("OfferDraft"),
   OfferPatch: OfferPatch.openapi("OfferPatch"),

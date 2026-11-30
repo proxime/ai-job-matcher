@@ -4,6 +4,7 @@ import { MAX_OFFER_TEXT_LENGTH } from "./analyze-form.ts";
 export {
   MAX_OFFER_TEXT_LENGTH,
   analyzeFormSchema,
+  offerLink,
   type AnalyzeFormValues,
   type AnalyzeMode,
 } from "./analyze-form.ts";
@@ -21,13 +22,45 @@ export {
 export const ContractType = z.enum(["B2B", "UoP"]);
 export type ContractType = z.infer<typeof ContractType>;
 
+export const skillLevelNames = [
+  "Basics",
+  "Junior",
+  "Regular",
+  "Advanced",
+  "Expert",
+] as const;
+
+export const Skill = z.object({
+  name: z.string().trim().min(1),
+  level: z.int().min(1).max(skillLevelNames.length),
+});
+export type Skill = z.infer<typeof Skill>;
+
+export const LanguageLevel = z.enum([
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+  "C2",
+  "Native",
+]);
+export type LanguageLevel = z.infer<typeof LanguageLevel>;
+
+export const Language = z.object({
+  name: z.string().trim().min(1),
+  level: LanguageLevel,
+});
+export type Language = z.infer<typeof Language>;
+
 export const Profile = z.object({
   headline: z.string().trim().min(1, "Describe yourself in a few words."),
   yearsOfExperience: z
     .number({ error: "Enter your years of experience." })
     .min(0, "This can't be negative.")
     .max(60, "Enter 60 or fewer."),
-  skills: z.array(z.string()).min(1, "Add at least one skill."),
+  skills: z.array(Skill).min(1, "Add at least one skill."),
+  languages: z.array(Language),
   minRatePlnPerHour: z
     .number({ error: "Enter your minimum rate." })
     .min(1, "Enter a rate above zero."),
@@ -74,6 +107,8 @@ export const Analysis = z.object({
   rateVsMinimum: RateVsMinimum,
   prep: z.array(Objective),
   summary: z.string(),
+  mustHave: z.array(z.string()).optional(),
+  niceToHave: z.array(z.string()).optional(),
 });
 export type Analysis = z.infer<typeof Analysis>;
 
@@ -103,6 +138,80 @@ export const OfferDraft = Offer.omit({
   notes: true,
 });
 export type OfferDraft = z.infer<typeof OfferDraft>;
+
+const offerUrl = z.url({ protocol: /^https?$/ });
+
+export const AnalyzeRequest = z.discriminatedUnion("source", [
+  z.object({
+    source: z.literal("paste"),
+    text: z.string().trim().min(1).max(MAX_OFFER_TEXT_LENGTH),
+    url: offerUrl.optional(),
+    force: z.boolean().optional(),
+  }),
+  z.object({
+    source: z.literal("url"),
+    url: offerUrl,
+    force: z.boolean().optional(),
+  }),
+]);
+export type AnalyzeRequest = z.infer<typeof AnalyzeRequest>;
+
+export const AnalyzeResult = z.discriminatedUnion("isJobOffer", [
+  z.object({ isJobOffer: z.literal(false) }),
+  z.object({ isJobOffer: z.literal(true), draft: OfferDraft }),
+]);
+export type AnalyzeResult = z.infer<typeof AnalyzeResult>;
+
+export const PayPeriod = z.enum(["hour", "day", "week", "month", "year"]);
+export type PayPeriod = z.infer<typeof PayPeriod>;
+
+export const ModelAnalysis = z.object({
+  isJobOffer: z
+    .boolean()
+    .describe("Whether the text is a job offer for a specific role."),
+  company: z.string().describe("The hiring company, or an empty string."),
+  title: z.string().describe("The job title, or an empty string."),
+  rate: z
+    .string()
+    .nullable()
+    .describe("The pay exactly as the offer states it, or null."),
+  workMode: z
+    .string()
+    .nullable()
+    .describe("Remote, Hybrid or On-site, with the city if given, or null."),
+  pay: z
+    .object({
+      min: z.number(),
+      max: z.number(),
+      period: PayPeriod,
+      currency: z.string().describe("ISO 4217 code such as PLN, EUR or USD."),
+    })
+    .nullable()
+    .describe(
+      "The offered pay as plain numbers in the offer's own currency, with min equal to max for a single amount. Null when the offer gives no pay or only a price for a whole project.",
+    ),
+  score: z.number().describe("Match with the profile, a whole number 0-100."),
+  recommendation: Recommendation,
+  summary: z.string().describe("Two sentences addressed to the candidate."),
+  strengths: z
+    .array(z.string())
+    .describe("Up to five short reasons the candidate fits."),
+  gaps: z
+    .array(z.string())
+    .describe("Up to five short risks or missing requirements."),
+  prep: z
+    .array(z.string())
+    .describe("Up to five concrete things to prepare before an interview."),
+  mustHave: z
+    .array(z.string())
+    .describe(
+      "Up to eight things the employer requires: skills with the expected level or years, languages, availability, location or contract rules.",
+    ),
+  niceToHave: z
+    .array(z.string())
+    .describe("Up to five things the offer lists as optional or a plus."),
+});
+export type ModelAnalysis = z.infer<typeof ModelAnalysis>;
 
 export const OfferPatch = Offer.pick({ status: true, notes: true })
   .partial()

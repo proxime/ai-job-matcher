@@ -34,9 +34,52 @@
           "skills": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                }
+              },
+              "required": [
+                "name",
+                "level"
+              ]
             },
             "minItems": 1
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "A1",
+                    "A2",
+                    "B1",
+                    "B2",
+                    "C1",
+                    "C2",
+                    "Native"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "level"
+              ]
+            }
           },
           "minRatePlnPerHour": {
             "type": "number",
@@ -69,6 +112,7 @@
           "headline",
           "yearsOfExperience",
           "skills",
+          "languages",
           "minRatePlnPerHour",
           "preferences"
         ]
@@ -84,7 +128,11 @@
               "NOT_FOUND",
               "INTERNAL_ERROR",
               "FETCH_BLOCKED",
-              "NO_CONTENT"
+              "NO_CONTENT",
+              "PROFILE_REQUIRED",
+              "LIMIT_REACHED",
+              "RATE_LIMITED",
+              "ANALYSIS_FAILED"
             ]
           },
           "message": {
@@ -216,6 +264,18 @@
               },
               "summary": {
                 "type": "string"
+              },
+              "mustHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "niceToHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -335,6 +395,18 @@
               },
               "summary": {
                 "type": "string"
+              },
+              "mustHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "niceToHave": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -407,6 +479,220 @@
             }
           }
         }
+      },
+      "AnalyzeResult": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "isJobOffer": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            },
+            "required": [
+              "isJobOffer"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "isJobOffer": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "draft": {
+                "type": "object",
+                "properties": {
+                  "company": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "rate": {
+                    "type": "string"
+                  },
+                  "workMode": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "extension",
+                      "url",
+                      "paste"
+                    ]
+                  },
+                  "rawText": {
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "analysis": {
+                    "type": "object",
+                    "properties": {
+                      "score": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "recommendation": {
+                        "type": "string",
+                        "enum": [
+                          "apply",
+                          "quick-shot",
+                          "skip"
+                        ]
+                      },
+                      "strengths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "gaps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "rateVsMinimum": {
+                        "type": "string",
+                        "enum": [
+                          "above",
+                          "within",
+                          "below",
+                          "unknown"
+                        ]
+                      },
+                      "prep": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "done": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "done"
+                          ]
+                        }
+                      },
+                      "summary": {
+                        "type": "string"
+                      },
+                      "mustHave": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "niceToHave": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "recommendation",
+                      "strengths",
+                      "gaps",
+                      "rateVsMinimum",
+                      "prep",
+                      "summary"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "company",
+                  "title",
+                  "source",
+                  "analysis",
+                  "createdAt"
+                ]
+              }
+            },
+            "required": [
+              "isJobOffer",
+              "draft"
+            ]
+          }
+        ]
+      },
+      "AnalyzeRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "paste"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "force": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "url"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "force": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "url"
+            ]
+          }
+        ]
       }
     },
     "parameters": {}
@@ -635,6 +921,83 @@
         "responses": {
           "204": {
             "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/analyze": {
+      "post": {
+        "summary": "Compare a job offer, pasted or behind a link, with the profile",
+        "requestBody": {
+          "description": "The offer to analyze",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A draft offer with the analysis, or a note that the text is not a job offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request doesn't match the expected shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The user has no profile yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The page behind the link can't be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many analyses this minute, or the daily limit is used up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model returned no usable analysis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }

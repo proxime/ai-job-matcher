@@ -265,6 +265,92 @@ export interface paths {
         };
         trace?: never;
     };
+    "/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare a job offer, pasted or behind a link, with the profile */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description The offer to analyze */
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AnalyzeRequest"];
+                };
+            };
+            responses: {
+                /** @description A draft offer with the analysis, or a note that the text is not a job offer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnalyzeResult"];
+                    };
+                };
+                /** @description The request doesn't match the expected shape */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The user has no profile yet */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The page behind the link can't be read */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many analyses this minute, or the daily limit is used up */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The model returned no usable analysis */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -272,7 +358,15 @@ export interface components {
         Profile: {
             headline: string;
             yearsOfExperience: number;
-            skills: string[];
+            skills: {
+                name: string;
+                level: number;
+            }[];
+            languages: {
+                name: string;
+                /** @enum {string} */
+                level: "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "Native";
+            }[];
             minRatePlnPerHour: number;
             preferences: {
                 remoteOnly: boolean;
@@ -281,7 +375,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT";
+            code: "BAD_REQUEST" | "UNAUTHORIZED" | "NOT_FOUND" | "INTERNAL_ERROR" | "FETCH_BLOCKED" | "NO_CONTENT" | "PROFILE_REQUIRED" | "LIMIT_REACHED" | "RATE_LIMITED" | "ANALYSIS_FAILED";
             message: string;
         };
         Offer: {
@@ -314,6 +408,8 @@ export interface components {
                     done: boolean;
                 }[];
                 summary: string;
+                mustHave?: string[];
+                niceToHave?: string[];
             };
             /** Format: date-time */
             createdAt: string;
@@ -341,6 +437,8 @@ export interface components {
                     done: boolean;
                 }[];
                 summary: string;
+                mustHave?: string[];
+                niceToHave?: string[];
             };
             /** Format: date-time */
             createdAt: string;
@@ -355,6 +453,56 @@ export interface components {
                 text: string;
                 done: boolean;
             }[];
+        };
+        AnalyzeResult: {
+            /** @enum {boolean} */
+            isJobOffer: false;
+        } | {
+            /** @enum {boolean} */
+            isJobOffer: true;
+            draft: {
+                company: string;
+                title: string;
+                /** Format: uri */
+                url?: string;
+                rate?: string;
+                workMode?: string;
+                /** @enum {string} */
+                source: "extension" | "url" | "paste";
+                rawText?: string;
+                analysis: {
+                    score: number;
+                    /** @enum {string} */
+                    recommendation: "apply" | "quick-shot" | "skip";
+                    strengths: string[];
+                    gaps: string[];
+                    /** @enum {string} */
+                    rateVsMinimum: "above" | "within" | "below" | "unknown";
+                    prep: {
+                        text: string;
+                        done: boolean;
+                    }[];
+                    summary: string;
+                    mustHave?: string[];
+                    niceToHave?: string[];
+                };
+                /** Format: date-time */
+                createdAt: string;
+            };
+        };
+        AnalyzeRequest: {
+            /** @enum {string} */
+            source: "paste";
+            text: string;
+            /** Format: uri */
+            url?: string;
+            force?: boolean;
+        } | {
+            /** @enum {string} */
+            source: "url";
+            /** Format: uri */
+            url: string;
+            force?: boolean;
         };
     };
     responses: never;

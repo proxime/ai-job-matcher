@@ -4,6 +4,7 @@ import { button } from "../../ui/styles.ts";
 import { AnalysisBody } from "../contracts/AnalysisBody.tsx";
 import { FactsGrid } from "../contracts/FactsGrid.tsx";
 import { ObjectiveList } from "../contracts/ObjectiveList.tsx";
+import { OriginalAd } from "../contracts/OriginalAd.tsx";
 import { ScorePanel } from "../contracts/ScorePanel.tsx";
 import type { Objective, OfferDraft } from "../contracts/types.ts";
 
@@ -54,6 +55,7 @@ export function AnalyzeResultView({
           offer={draft}
         />
         <ObjectiveList objectives={objectives} onChange={setObjectives} />
+        <OriginalAd offer={draft} />
       </article>
     </div>
   );

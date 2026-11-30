@@ -9,7 +9,11 @@ export const jsonRequest = (method: string, body: unknown): RequestInit => ({
 export const sampleProfile: Profile = {
   headline: "Senior Frontend",
   yearsOfExperience: 6,
-  skills: ["React", "TypeScript"],
+  skills: [
+    { name: "React", level: 3 },
+    { name: "TypeScript", level: 3 },
+  ],
+  languages: [{ name: "English", level: "B2" }],
   minRatePlnPerHour: 130,
   preferences: { remoteOnly: true, contract: ["B2B"] },
 };

@@ -2,6 +2,7 @@ import * as path from "node:path";
 import * as apigateway from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpUserPoolAuthorizer } from "aws-cdk-lib/aws-apigatewayv2-authorizers";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as nodejs from "aws-cdk-lib/aws-lambda-nodejs";
 import * as cdk from "aws-cdk-lib/core";
@@ -10,6 +11,20 @@ import type { Auth } from "./auth";
 import type { DataTables } from "./data-tables";
 
 const handlerPath = path.join(__dirname, "../../apps/api/src/handler.ts");
+
+const analysisModel = "anthropic.claude-haiku-4-5-20251001-v1:0";
+const analysisInferenceProfile = `eu.${analysisModel}`;
+
+const sharedFunctionProps = {
+  entry: handlerPath,
+  runtime: lambda.Runtime.NODEJS_24_X,
+  architecture: lambda.Architecture.ARM_64,
+  bundling: {
+    format: nodejs.OutputFormat.ESM,
+    banner:
+      "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+  },
+};
 
 interface ApiProps {
   auth: Auth;
@@ -24,12 +39,9 @@ export class Api extends Construct {
     super(scope, id);
 
     const handler = new nodejs.NodejsFunction(this, "Handler", {
-      entry: handlerPath,
-      runtime: lambda.Runtime.NODEJS_24_X,
-      architecture: lambda.Architecture.ARM_64,
+      ...sharedFunctionProps,
       memorySize: 256,
       timeout: cdk.Duration.seconds(10),
-      bundling: { format: nodejs.OutputFormat.ESM },
       environment: {
         PROFILES_TABLE: props.tables.profiles.tableName,
         OFFERS_TABLE: props.tables.offers.tableName,
@@ -38,6 +50,34 @@ export class Api extends Construct {
 
     props.tables.profiles.grantReadWriteData(handler);
     props.tables.offers.grantReadWriteData(handler);
+
+    const analyzeHandler = new nodejs.NodejsFunction(this, "AnalyzeHandler", {
+      ...sharedFunctionProps,
+      memorySize: 512,
+      timeout: cdk.Duration.seconds(29),
+      environment: {
+        PROFILES_TABLE: props.tables.profiles.tableName,
+        USAGE_TABLE: props.tables.usage.tableName,
+        ANALYSIS_MODEL_ID: analysisInferenceProfile,
+      },
+    });
+
+    props.tables.profiles.grantReadData(analyzeHandler);
+    props.tables.usage.grant(analyzeHandler, "dynamodb:UpdateItem");
+
+    analyzeHandler.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [
+          cdk.Stack.of(this).formatArn({
+            service: "bedrock",
+            resource: "inference-profile",
+            resourceName: analysisInferenceProfile,
+          }),
+          `arn:aws:bedrock:eu-*::foundation-model/${analysisModel}`,
+        ],
+      }),
+    );
 
     const httpApi = new apigateway.HttpApi(this, "HttpApi", {
       createDefaultStage: false,
@@ -55,6 +95,12 @@ export class Api extends Construct {
       },
     });
 
+    const authorizer = new HttpUserPoolAuthorizer(
+      "Authorizer",
+      props.auth.userPool,
+      { userPoolClients: [props.auth.webClient] },
+    );
+
     httpApi.addRoutes({
       path: "/{proxy+}",
       methods: [
@@ -65,11 +111,17 @@ export class Api extends Construct {
         apigateway.HttpMethod.DELETE,
       ],
       integration: new HttpLambdaIntegration("Integration", handler),
-      authorizer: new HttpUserPoolAuthorizer(
-        "Authorizer",
-        props.auth.userPool,
-        { userPoolClients: [props.auth.webClient] },
+      authorizer,
+    });
+
+    httpApi.addRoutes({
+      path: "/analyze",
+      methods: [apigateway.HttpMethod.POST],
+      integration: new HttpLambdaIntegration(
+        "AnalyzeIntegration",
+        analyzeHandler,
       ),
+      authorizer,
     });
 
     const stage = new apigateway.HttpStage(this, "Stage", {

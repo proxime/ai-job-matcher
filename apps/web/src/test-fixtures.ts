@@ -3,7 +3,11 @@ import type { Offer, Profile } from "@jm/shared";
 export const sampleProfile: Profile = {
   headline: "Senior Frontend",
   yearsOfExperience: 6,
-  skills: ["React", "TypeScript"],
+  skills: [
+    { name: "React", level: 3 },
+    { name: "TypeScript", level: 3 },
+  ],
+  languages: [{ name: "English", level: "B2" }],
   minRatePlnPerHour: 130,
   preferences: { remoteOnly: true, contract: ["B2B"] },
 };
@@ -27,6 +31,8 @@ export function buildOffer(overrides: Partial<Offer> = {}): Offer {
       strengths: ["React and TypeScript"],
       gaps: ["No BPMN yet"],
       prep: [{ text: "Learn BPMN basics", done: false }],
+      mustHave: ["React, 5+ years", "English B2"],
+      niceToHave: ["BPMN editors"],
     },
     ...overrides,
   };

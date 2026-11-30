@@ -7,6 +7,10 @@ export const ApiErrorCode = z.enum([
   "INTERNAL_ERROR",
   "FETCH_BLOCKED",
   "NO_CONTENT",
+  "PROFILE_REQUIRED",
+  "LIMIT_REACHED",
+  "RATE_LIMITED",
+  "ANALYSIS_FAILED",
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCode>;
 

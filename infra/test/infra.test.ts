@@ -61,8 +61,18 @@ test("offers are keyed by user and offer id", () => {
   });
 });
 
-test("both data tables survive stack deletion", () => {
-  template.resourceCountIs("AWS::DynamoDB::GlobalTable", 2);
+test("daily usage is counted per user and day and expires on its own", () => {
+  template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
+    KeySchema: [
+      { AttributeName: "userId", KeyType: "HASH" },
+      { AttributeName: "day", KeyType: "RANGE" },
+    ],
+    TimeToLiveSpecification: { AttributeName: "expiresAt", Enabled: true },
+  });
+});
+
+test("all three tables survive stack deletion", () => {
+  template.resourceCountIs("AWS::DynamoDB::GlobalTable", 3);
   template.allResources("AWS::DynamoDB::GlobalTable", {
     DeletionPolicy: "Retain",
   });
@@ -88,6 +98,35 @@ test("the API function knows both tables and may read and write them", () => {
       ]),
     },
   });
+});
+
+test("only the analyze function may call the model, and only Haiku 4.5", () => {
+  template.hasResourceProperties("AWS::Lambda::Function", {
+    Timeout: 29,
+    Environment: {
+      Variables: {
+        USAGE_TABLE: Match.anyValue(),
+        ANALYSIS_MODEL_ID: "eu.anthropic.claude-haiku-4-5-20251001-v1:0",
+      },
+    },
+  });
+
+  const bedrockStatements = Object.values(
+    template.findResources("AWS::IAM::Policy"),
+  )
+    .flatMap((policy) => policy.Properties.PolicyDocument.Statement)
+    .filter((statement) =>
+      JSON.stringify(statement.Action).includes("bedrock:"),
+    );
+
+  expect(bedrockStatements).toHaveLength(1);
+  expect(bedrockStatements[0].Action).toBe("bedrock:InvokeModel");
+  expect(JSON.stringify(bedrockStatements[0].Resource)).toContain(
+    "inference-profile/eu.anthropic.claude-haiku-4-5-20251001-v1:0",
+  );
+  expect(JSON.stringify(bedrockStatements[0].Resource)).toContain(
+    "arn:aws:bedrock:eu-*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0",
+  );
 });
 
 test("the HTTP API is throttled and allows only known origins", () => {
@@ -126,7 +165,7 @@ test("every API route requires a signed-in user", () => {
     template.findResources("AWS::ApiGatewayV2::Route"),
   );
 
-  expect(routes).toHaveLength(5);
+  expect(routes).toHaveLength(6);
   for (const route of routes) {
     expect(route.Properties.AuthorizationType).toBe("JWT");
     expect(route.Properties.AuthorizerId).toBeDefined();
@@ -142,6 +181,7 @@ test("preflight requests never reach the function", () => {
     "DELETE /{proxy+}",
     "GET /{proxy+}",
     "PATCH /{proxy+}",
+    "POST /analyze",
     "POST /{proxy+}",
     "PUT /{proxy+}",
   ]);
