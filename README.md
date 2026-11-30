@@ -11,7 +11,8 @@ The project is built step by step. This page describes what exists today.
   password, an API that stores each user's profile and contracts in DynamoDB,
   and the AI analysis of an offer given as a link or as pasted text.
 - **In progress:** the browser extension. Clicking its icon shows a card on the
-  page with every screen on sample data; it does not read pages or sign in yet.
+  page, and it signs in through the web app. It does not read pages yet; after
+  sign-in the card shows its screens on sample data.
 
 ## What you can do in the app
 
@@ -111,7 +112,14 @@ hides it. `pnpm dev:extension` starts a browser with the extension loaded and
 reloads it on every change.
 
 Copy `apps/extension/.env.example` to `apps/extension/.env` and set
-`WXT_APP_URL` to the address of the web app the extension should link to.
+`WXT_APP_URL` to the address of the web app the extension belongs to. The
+extension accepts a session only from that address.
+
+Signing in: the card's "Sign in" button opens the web app in a small window.
+The app hands the extension a short-lived access token (never the refresh
+token) and the window closes. When the token expires, the card asks to sign in
+again and the same window reconnects it without typing anything, as long as
+the web app is still signed in.
 
 ## Deploying
 

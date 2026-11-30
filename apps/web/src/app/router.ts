@@ -6,6 +6,7 @@ import {
 import { requireProfile } from "../features/profile/guards.ts";
 import { AnalyzePage } from "../pages/AnalyzePage.tsx";
 import { ConfirmEmailPage } from "../pages/ConfirmEmailPage.tsx";
+import { ConnectExtensionPage } from "../pages/ConnectExtensionPage.tsx";
 import { ContractDetailsPage } from "../pages/ContractDetailsPage.tsx";
 import { ContractsPage } from "../pages/ContractsPage.tsx";
 import { ExtensionPage } from "../pages/ExtensionPage.tsx";
@@ -29,6 +30,11 @@ export const router = createBrowserRouter([
           { path: "/confirm-email", Component: ConfirmEmailPage },
           { path: "/forgot-password", Component: ForgotPasswordPage },
         ],
+      },
+      {
+        path: "/connect-extension",
+        loader: requireUser,
+        Component: ConnectExtensionPage,
       },
       {
         path: "/",

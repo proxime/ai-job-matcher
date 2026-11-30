@@ -2,9 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema } from "@jm/shared";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { AuthLayout } from "../features/auth/AuthLayout.tsx";
-import { confirmEmailPath } from "../features/auth/paths.ts";
+import {
+  confirmEmailPath,
+  pathAfterSignIn,
+} from "../features/auth/paths.ts";
 import { useSignIn } from "../features/auth/queries.ts";
 import { Field } from "../ui/Field.tsx";
 import { fieldAria } from "../ui/field-aria.ts";
@@ -20,6 +23,7 @@ export function SignInPage() {
   });
   const signIn = useSignIn();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const emailId = useId();
   const passwordId = useId();
 
@@ -28,7 +32,7 @@ export function SignInPage() {
       onSuccess: (result) =>
         navigate(
           result === "signed-in"
-            ? "/contracts"
+            ? pathAfterSignIn(searchParams)
             : confirmEmailPath(credentials.email),
         ),
     }),

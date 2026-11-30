@@ -4,7 +4,7 @@ import { browser } from "wxt/browser";
 import "@jm/tokens/tokens.css";
 import "../../widget.css";
 import { CLOSE_WIDGET, type CloseWidgetMessage } from "../../messages.ts";
-import { WidgetPreview } from "../../widget/WidgetPreview.tsx";
+import { WidgetApp } from "../../widget/WidgetApp.tsx";
 
 const closeWidget = () => {
   const message: CloseWidgetMessage = { type: CLOSE_WIDGET };
@@ -13,6 +13,6 @@ const closeWidget = () => {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <WidgetPreview onClose={closeWidget} />
+    <WidgetApp onClose={closeWidget} />
   </StrictMode>,
 );

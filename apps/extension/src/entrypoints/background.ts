@@ -1,6 +1,7 @@
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
 import { CLOSE_WIDGET, type CloseWidgetMessage } from "../messages.ts";
+import { acceptSession } from "../session.ts";
 
 async function toggleWidget(tabId: number) {
   try {
@@ -25,6 +26,15 @@ export default defineBackground(() => {
       if (message.type === CLOSE_WIDGET && sender.tab?.id !== undefined) {
         void toggleWidget(sender.tab.id);
       }
+    },
+  );
+
+  browser.runtime.onMessageExternal.addListener(
+    (message: unknown, sender, sendResponse) => {
+      void acceptSession(message, sender.origin).then((connected) =>
+        sendResponse({ connected }),
+      );
+      return true;
     },
   );
 });

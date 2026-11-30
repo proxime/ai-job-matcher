@@ -1,8 +1,8 @@
-import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { WxtVitest } from "wxt/testing/vitest-plugin";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [WxtVitest()],
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],

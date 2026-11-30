@@ -10,6 +10,11 @@ export {
 } from "./analyze-form.ts";
 export { ApiError, ApiErrorBody, ApiErrorCode } from "./api-error.ts";
 export {
+  EXTENSION_ID,
+  ExtensionSession,
+  ExtensionSessionReply,
+} from "./extension.ts";
+export {
   confirmEmailSchema,
   emailSchema,
   newPasswordSchema,

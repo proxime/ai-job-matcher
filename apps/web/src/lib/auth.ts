@@ -25,6 +25,18 @@ export async function getAccessToken() {
   return tokens?.accessToken.toString();
 }
 
+export async function getAccessTokenWithExpiry() {
+  const tokens = await getTokens();
+  const expiresAtSeconds = tokens?.accessToken.payload.exp;
+
+  return tokens && expiresAtSeconds
+    ? {
+        accessToken: tokens.accessToken.toString(),
+        expiresAt: expiresAtSeconds * 1000,
+      }
+    : undefined;
+}
+
 export async function isSignedIn() {
   return (await getTokens()) !== undefined;
 }
