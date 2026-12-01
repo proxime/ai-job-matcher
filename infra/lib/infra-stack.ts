@@ -8,6 +8,7 @@ import { Construct } from "constructs";
 import { Api } from "./api";
 import { Auth } from "./auth";
 import { DataTables } from "./data-tables";
+import { Monitoring } from "./monitoring";
 import { WebSecurityHeaders } from "./web-security-headers";
 
 const webDistPath = path.join(__dirname, "../../apps/web/dist");
@@ -69,6 +70,8 @@ export class InfraStack extends cdk.Stack {
       tables,
       allowedOrigins: isProd ? [webUrl] : [webUrl, "http://localhost:5173"],
     });
+
+    new Monitoring(this, "Monitoring", { api });
 
     new s3deploy.BucketDeployment(this, "WebDeployment", {
       sources: [

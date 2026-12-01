@@ -1,6 +1,7 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import * as cdk from "aws-cdk-lib/core";
 import { InfraStack, type Stage } from "../lib/infra-stack";
+import { alarmEmailParameterName } from "../lib/monitoring";
 
 const templateFor = (stage: Stage) =>
   Template.fromStack(
@@ -264,6 +265,50 @@ test("preflight requests never reach the function", () => {
     "POST /{proxy+}",
     "PUT /{proxy+}",
   ]);
+});
+
+test("server errors and function failures raise an alarm", () => {
+  const watchedMetrics = Object.values(
+    template.findResources("AWS::CloudWatch::Alarm"),
+  ).map((alarm) => {
+    const { Namespace, MetricName, Threshold, TreatMissingData } =
+      alarm.Properties;
+    expect(alarm.Properties.AlarmActions).toHaveLength(1);
+    expect({ Threshold, TreatMissingData }).toEqual({
+      Threshold: 1,
+      TreatMissingData: "notBreaching",
+    });
+    return `${Namespace} ${MetricName}`;
+  });
+
+  expect(watchedMetrics.sort()).toEqual([
+    "AWS/ApiGateway 5xx",
+    "AWS/Lambda Errors",
+    "AWS/Lambda Errors",
+  ]);
+});
+
+test("alarms are emailed to an address kept outside the repository", () => {
+  const [parameterId] = Object.entries(template.toJSON().Parameters).find(
+    ([, parameter]) =>
+      (parameter as { Default?: string }).Default === alarmEmailParameterName,
+  )!;
+
+  template.hasResourceProperties("AWS::SNS::Subscription", {
+    Protocol: "email",
+    Endpoint: { Ref: parameterId },
+  });
+  template.hasResourceProperties("AWS::SNS::TopicPolicy", {
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: "sns:Publish",
+          Effect: "Allow",
+          Principal: { Service: "cloudwatch.amazonaws.com" },
+        }),
+      ]),
+    },
+  });
 });
 
 test("the stack outputs the web address, the API address and the table names", () => {

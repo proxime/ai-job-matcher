@@ -34,6 +34,9 @@ interface ApiProps {
 
 export class Api extends Construct {
   readonly endpoint: string;
+  readonly httpApi: apigateway.HttpApi;
+  readonly handler: lambda.IFunction;
+  readonly analyzeHandler: lambda.IFunction;
 
   constructor(scope: Construct, id: string, props: ApiProps) {
     super(scope, id);
@@ -135,5 +138,8 @@ export class Api extends Construct {
     });
 
     this.endpoint = httpApi.apiEndpoint;
+    this.httpApi = httpApi;
+    this.handler = handler;
+    this.analyzeHandler = analyzeHandler;
   }
 }

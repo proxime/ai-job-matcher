@@ -41,6 +41,8 @@ The project is built step by step. This page describes what exists today.
 | AWS Lambda | Runs the API (one Hono app in two functions: a general one and one for the analysis with longer timeout and access to the model) |
 | Amazon DynamoDB | Stores profiles, contracts, analysis drafts from the extension and the daily usage counters in on-demand tables |
 | Amazon Bedrock | Runs Claude Haiku 4.5, which reads the offer and returns the analysis in a fixed JSON structure |
+| Amazon CloudWatch | Raises an alarm when the API answers with a server error or when one of the functions crashes or times out |
+| Amazon SNS | Emails the alarms; the address is read from Systems Manager Parameter Store during deployment, so it is not in the repository |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
 Everything is deployed to `eu-north-1` from one CDK app as two stacks with the
@@ -154,6 +156,13 @@ pnpm aws:diff:prod     # show what would change in production
 pnpm aws:deploy:prod   # build and deploy production
 ```
 
+Before the first deployment, save the address that should receive the alarms.
+Both stacks read it, and SNS sends a confirmation link to it:
+
+```sh
+aws ssm put-parameter --name /job-matcher/alarm-email --type String --value you@example.com
+```
+
 Try a change in development first. Deleting the development stack
 (`pnpm cdk destroy JobMatcherStack-Dev`) removes its data and users too; the
 production tables and user pool are kept even if their stack is deleted.
@@ -164,4 +173,4 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. An alarm in CloudWatch and deployment from GitHub Actions
+1. Deployment from GitHub Actions
