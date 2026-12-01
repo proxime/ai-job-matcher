@@ -8,6 +8,7 @@ import { Construct } from "constructs";
 import { Api } from "./api";
 import { Auth } from "./auth";
 import { DataTables } from "./data-tables";
+import { WebSecurityHeaders } from "./web-security-headers";
 
 const webDistPath = path.join(__dirname, "../../apps/web/dist");
 
@@ -33,6 +34,8 @@ export class InfraStack extends cdk.Stack {
       autoDeleteObjects: true,
     });
 
+    const securityHeaders = new WebSecurityHeaders(this, "SecurityHeaders");
+
     const webDistribution = new cloudfront.Distribution(
       this,
       "WebDistribution",
@@ -43,6 +46,7 @@ export class InfraStack extends cdk.Stack {
           origin: origins.S3BucketOrigin.withOriginAccessControl(webBucket),
           viewerProtocolPolicy:
             cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+          responseHeadersPolicy: securityHeaders.policy,
         },
         errorResponses: [403, 404].map((httpStatus) => ({
           httpStatus,

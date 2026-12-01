@@ -28,6 +28,39 @@ test("CloudFront reads the bucket through origin access control", () => {
   template.resourceCountIs("AWS::CloudFront::OriginAccessControl", 1);
 });
 
+test("CloudFront adds security headers to every response", () => {
+  const [policyId, policy] = Object.entries(
+    template.findResources("AWS::CloudFront::ResponseHeadersPolicy"),
+  )[0];
+  const headers =
+    policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig;
+  const contentSecurityPolicy: string =
+    headers.ContentSecurityPolicy.ContentSecurityPolicy;
+
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      DefaultCacheBehavior: { ResponseHeadersPolicyId: { Ref: policyId } },
+    },
+  });
+  expect(contentSecurityPolicy.split("; ")).toEqual(
+    expect.arrayContaining([
+      "default-src 'self'",
+      "script-src 'self'",
+      "connect-src 'self' https://*.execute-api.eu-north-1.amazonaws.com https://cognito-idp.eu-north-1.amazonaws.com",
+      "frame-ancestors 'none'",
+    ]),
+  );
+  expect(headers).toMatchObject({
+    StrictTransportSecurity: {
+      AccessControlMaxAgeSec: 31536000,
+      Override: true,
+    },
+    ContentTypeOptions: { Override: true },
+    FrameOptions: { FrameOption: "DENY" },
+    ReferrerPolicy: { ReferrerPolicy: "strict-origin-when-cross-origin" },
+  });
+});
+
 test("unknown paths fall back to index.html for client-side routing", () => {
   template.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: {

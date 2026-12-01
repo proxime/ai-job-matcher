@@ -35,7 +35,7 @@ The project is built step by step. This page describes what exists today.
 | Service | What it does here |
 | --- | --- |
 | Amazon S3 | Stores the built web app in a private bucket |
-| Amazon CloudFront | Serves the app over HTTPS; the only reader of the bucket (Origin Access Control) |
+| Amazon CloudFront | Serves the app over HTTPS; the only reader of the bucket (Origin Access Control); adds security headers, including a Content Security Policy that lets the page load scripts only from itself and connect only to its API and to Cognito |
 | Amazon Cognito | User accounts; issues the tokens the API checks |
 | Amazon API Gateway | HTTP API that verifies the Cognito token on every route, with throttling and CORS limited to the web app |
 | AWS Lambda | Runs the API (one Hono app in two functions: a general one and one for the analysis with longer timeout and access to the model) |
@@ -164,5 +164,4 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. Security headers in CloudFront, an alarm in CloudWatch and deployment from
-   GitHub Actions
+1. An alarm in CloudWatch and deployment from GitHub Actions
