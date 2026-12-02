@@ -43,12 +43,14 @@ The project is built step by step. This page describes what exists today.
 | Amazon Bedrock | Runs Claude Haiku 4.5, which reads the offer and returns the analysis in a fixed JSON structure |
 | Amazon CloudWatch | Raises an alarm when the API answers with a server error or when one of the functions crashes or times out |
 | Amazon SNS | Emails the alarms; the address is read from Systems Manager Parameter Store during deployment, so it is not in the repository |
+| AWS IAM | Trusts GitHub as an identity provider (OpenID Connect), so the deployment job gets short-lived credentials and no access keys are stored anywhere |
 | AWS CloudFormation / CDK | Defines and deploys all of the above from TypeScript |
 
 Everything is deployed to `eu-north-1` from one CDK app as two stacks with the
 same resources: `JobMatcherStack` (production) and `JobMatcherStack-Dev`
-(development, with its own users, data and address). Nothing is created by hand
-in the console.
+(development, with its own users, data and address). A third, small stack,
+`JobMatcherDeployAccess`, holds the role that GitHub Actions deploys with.
+Nothing is created by hand in the console.
 
 ## Tech stack
 
@@ -101,13 +103,24 @@ The deployed web app does not use `.env`. Each stack writes a `config.json`
 next to the app with its own addresses, and the app reads it on start, so one
 build works in both environments.
 
-## Continuous integration
+## Continuous integration and deployment
 
 Every push to `master` and every pull request runs
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions: it
 installs the dependencies from the lockfile, builds every package, checks that
 the generated API description and types are committed, lints and runs all the
-tests. The job needs no access to AWS.
+tests. That job needs no access to AWS.
+
+A push to `master` that passes those checks is then deployed: first to
+development and, when that succeeds, to production. The two deployment jobs
+run in the GitHub environments `dev` and `prod`, so production can wait for an
+approval (a required reviewer on the `prod` environment).
+
+The jobs sign in to AWS without stored keys. GitHub issues each job a signed
+token that names the repository and the environment, and AWS exchanges it for
+credentials that last an hour. The role accepts only tokens from the `dev` and
+`prod` environments of this repository, and the only thing it may do is assume
+the roles that CDK deploys with. Pull requests never get it.
 
 ## Trying the extension
 
@@ -163,6 +176,16 @@ Both stacks read it, and SNS sends a confirmation link to it:
 aws ssm put-parameter --name /job-matcher/alarm-email --type String --value you@example.com
 ```
 
+Deployment from GitHub Actions needs one more thing set up once: deploy the
+access stack and save its `DeployRoleArn` output as the repository secret
+`AWS_DEPLOY_ROLE_ARN`. The repository that is allowed to deploy is named in
+[`infra/config.ts`](infra/config.ts); `gh api repos/OWNER/NAME` shows its two
+ids (`id` and `owner.id`).
+
+```sh
+pnpm cdk deploy JobMatcherDeployAccess
+```
+
 Try a change in development first. Deleting the development stack
 (`pnpm cdk destroy JobMatcherStack-Dev`) removes its data and users too; the
 production tables and user pool are kept even if their stack is deleted.
@@ -173,4 +196,4 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. Deployment from GitHub Actions
+1. End-to-end tests with Playwright
