@@ -68,6 +68,8 @@ Nothing is created by hand in the console.
   document (`apps/api/openapi.json`), and the web app's client types are
   generated from it
 - **Infrastructure:** AWS CDK (TypeScript)
+- **Tests:** Vitest with Testing Library for the web app, the API and the shared
+  schemas, Jest for the CDK stacks, Playwright for the end-to-end tests
 - **Monorepo:** pnpm workspaces and Turborepo
 
 ## Repository layout
@@ -92,7 +94,16 @@ pnpm dev:extension    # start a browser with the extension loaded
 pnpm lint
 pnpm test
 pnpm build    # build every package and synthesize the stack
+pnpm test:e2e # build, then run the end-to-end tests in a real browser
 ```
+
+The end-to-end tests need a browser once:
+`pnpm --filter @jm/web exec playwright install --only-shell chromium`. They
+open the built web app in Chromium (Playwright) and click through signing in,
+the profile requirement, the contract list and an analysis. The API and Cognito
+are replaced with canned answers, so the tests need no AWS account. Every page
+is served with the Content Security Policy taken from the synthesized stack,
+and a test fails when the browser reports a violation of it.
 
 The local web app calls a deployed API and user pool. Copy
 `apps/web/.env.example` to `apps/web/.env` and fill it in from the outputs of
@@ -108,8 +119,8 @@ build works in both environments.
 Every push to `master` and every pull request runs
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions: it
 installs the dependencies from the lockfile, builds every package, checks that
-the generated API description and types are committed, lints and runs all the
-tests. That job needs no access to AWS.
+the generated API description and types are committed, lints and runs the unit
+tests and the end-to-end tests. That job needs no access to AWS.
 
 A push to `master` that passes those checks is then deployed: first to
 development and, when that succeeds, to production. The two deployment jobs
@@ -196,4 +207,4 @@ The address of the deployed app is printed as the `WebUrl` output.
 
 ## Planned next
 
-1. End-to-end tests with Playwright
+1. An architecture diagram and a production build of the extension

@@ -6,3 +6,5 @@ temp
 .bundle-under-test.mjs
 .output
 .wxt
+test-results
+playwright-report

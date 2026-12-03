@@ -9,6 +9,7 @@
     "dev:extension": "turbo run dev --filter @jm/extension",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "test:e2e": "turbo run build && pnpm --filter @jm/web test:e2e",
     "cdk": "pnpm --filter @jm/infra exec cdk",
     "aws:diff:dev": "turbo run build && pnpm cdk diff JobMatcherStack-Dev",
     "aws:deploy:dev": "turbo run build && pnpm cdk deploy JobMatcherStack-Dev",
